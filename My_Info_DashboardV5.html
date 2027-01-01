@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Info</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Strict CSS Reset & Responsive Hygiene */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #050d1f;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* Rich dark silk-blue wavy satin background */
+    .silk-bg {
+      background-color: #050d1f;
+      background-image:
+        radial-gradient(ellipse 85% 50% at 15% 8%, rgba(45, 88, 162, 0.38) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 55% at 88% 20%, rgba(24, 52, 108, 0.45) 0%, transparent 56%),
+        radial-gradient(ellipse 95% 45% at 50% 52%, rgba(62, 104, 172, 0.22) 0%, transparent 58%),
+        radial-gradient(ellipse 75% 60% at 12% 80%, rgba(19, 44, 92, 0.48) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 50% at 90% 88%, rgba(50, 88, 152, 0.32) 0%, transparent 55%),
+        linear-gradient(128deg, #050d1f 0%, #0d1f3f 24%, #061024 46%, #122952 68%, #071226 86%, #0c1d3b 100%);
+      background-attachment: fixed;
+    }
+
+    .silk-bg::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(115deg, transparent 20%, rgba(160, 198, 255, 0.055) 36%, transparent 48%),
+        linear-gradient(245deg, transparent 30%, rgba(120, 165, 240, 0.065) 48%, transparent 62%);
+      z-index: 0;
+    }
+
+    /* Mobile-first shell with subtle frame on desktop */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px 108px 14px;
+    }
+
+    @media (min-width: 480px) {
+      .app-shell {
+        box-shadow: 0 0 60px rgba(2, 8, 24, 0.75);
+      }
+    }
+
+    /* Translucent frosted glassmorphism cards */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(17, 32, 60, 0.78) 0%, rgba(9, 18, 36, 0.86) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 10px 28px rgba(2, 6, 18, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      min-width: 0;
+    }
+
+    .glass-sub {
+      background: rgba(10, 20, 40, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      min-width: 0;
+    }
+
+    /* Top accent borders */
+    .accent-bucs {
+      border-top: 2.5px solid #d50a0a;
+      box-shadow: 0 10px 24px rgba(2, 6, 18, 0.48), inset 0 1px 0 rgba(255, 160, 150, 0.22);
+    }
+
+    .accent-magic {
+      border-top: 2.5px solid #0077c0;
+      box-shadow: 0 10px 24px rgba(2, 6, 18, 0.48), inset 0 1px 0 rgba(120, 200, 255, 0.22);
+    }
+
+    .accent-todo {
+      border-top: 2.5px solid #38bdf8;
+      box-shadow: 0 10px 28px rgba(2, 6, 18, 0.48), inset 0 1px 0 rgba(125, 211, 252, 0.22);
+    }
+
+    .accent-christmas {
+      border-top: 2px solid #dc2626;
+      background: linear-gradient(145deg, rgba(20, 40, 62, 0.84) 0%, rgba(10, 22, 40, 0.90) 100%);
+      box-shadow: 0 8px 20px rgba(2, 6, 18, 0.42), inset 0 1px 0 rgba(74, 222, 128, 0.22);
+    }
+
+    .accent-nov {
+      border-top: 2px solid #f59e0b;
+      background: linear-gradient(145deg, rgba(36, 28, 48, 0.84) 0%, rgba(14, 20, 36, 0.90) 100%);
+      box-shadow: 0 8px 20px rgba(2, 6, 18, 0.42), inset 0 1px 0 rgba(251, 191, 36, 0.20);
+    }
+
+    /* To-Do strikethrough transition */
+    .todo-item-text {
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+    .todo-item.completed .todo-item-text {
+      text-decoration: line-through;
+      color: #94a3b8;
+      opacity: 0.65;
+    }
+
+    /* Fixed Bottom Navigation Bar */
+    .bottom-nav {
+      background: linear-gradient(180deg, rgba(13, 27, 52, 0.92) 0%, rgba(7, 15, 32, 0.96) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 36px rgba(2, 6, 18, 0.72);
+    }
+
+    .nav-item.active {
+      background: rgba(148, 184, 238, 0.22);
+      color: #ffffff;
+    }
+
+    /* Tab fade animation */
+    .tab-view {
+      animation: fadeIn 0.18s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toggle Switch */
+    .toggle-track {
+      width: 48px;
+      height: 26px;
+      border-radius: 9999px;
+      background: rgba(148, 184, 238, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      position: relative;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .toggle-track.on {
+      background: #2563eb;
+      border-color: #60a5fa;
+    }
+    .toggle-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #f8fafc;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+    .toggle-track.on .toggle-thumb {
+      transform: translateX(22px);
+    }
+
+    /* Full-screen non-blocking falling snow canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+      transition: opacity 0.35s ease;
+    }
+    #snow-canvas.off {
+      opacity: 0;
+    }
+
+    /* Active glow for header snow toggle button */
+    #btn-header-snow.active {
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.38);
+    }
+  </style>
+</head>
+<body class="silk-bg flex justify-center min-h-screen">
+
+  <!-- Full-Screen Non-Blocking Crystalline Snowfall Overlay -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Centered Mobile Viewport Frame -->
+  <div class="app-shell">
+
+    <!-- Top Header -->
+    <header class="flex items-center justify-between mb-4 px-0.5 min-w-0">
+      <div class="min-w-0">
+        <h1 class="text-[28px] font-bold tracking-tight text-white leading-none truncate">My Info</h1>
+        <p id="header-subtitle" class="text-[12px] text-slate-300/80 mt-1 font-medium truncate">Dashboard Overview</p>
+      </div>
+      <div class="flex items-center gap-1.5 bg-slate-900/55 border border-white/15 rounded-full px-2 py-1.5 backdrop-blur-md shrink-0">
+        <button id="btn-header-snow" type="button" aria-label="Toggle falling snow" title="Toggle falling snow" class="active p-1.5 rounded-full text-slate-200 hover:bg-white/10 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <line x1="12" y1="2" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+            <line x1="19.07" y1="4.93" x2="4.93" y2="19.07" />
+            <polyline points="9.5 4.5 12 7 14.5 4.5" />
+            <polyline points="9.5 19.5 12 17 14.5 19.5" />
+            <polyline points="4.5 9.5 7 12 4.5 14.5" />
+            <polyline points="19.5 9.5 17 12 19.5 14.5" />
+          </svg>
+        </button>
+        <button id="btn-header-settings" type="button" aria-label="Settings" class="p-1.5 rounded-full text-slate-200 hover:bg-white/10 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+        <button id="btn-header-profile" type="button" aria-label="Profile" class="p-1.5 rounded-full text-slate-200 hover:bg-white/10 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 12c2.761 0 5-2.239 5-5s-2.239-5-5-5-5 2.239-5 5 2.239 5 5 5zm0 2c-3.866 0-7 2.015-7 4.5V20a1 1 0 001 1h12a1 1 0 001-1v-1.5c0-2.485-3.134-4.5-7-4.5z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Non-blocking Toast Message Box -->
+    <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-slate-900/95 border border-blue-300/30 text-xs font-medium text-white shadow-xl whitespace-nowrap"></div>
+
+    <!-- MAIN CONTENT VIEWS -->
+    <main class="flex-1 space-y-3 min-w-0">
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="view-dashboard" class="tab-view space-y-3 min-w-0">
+
+        <!-- 1. Home Card -->
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-1.5 min-w-0">
+            <span class="text-[11px] font-semibold tracking-wider text-slate-200 uppercase truncate">HOME</span>
+            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-200/15 border border-blue-200/20 text-blue-100 whitespace-nowrap shrink-0">
+              LOCAL • EST (UTC-5)
+            </span>
+          </div>
+
+          <div class="flex items-baseline gap-1.5">
+            <span id="clock-home-dash" class="text-[40px] font-bold tracking-tight text-white leading-none tabular-nums">--:--</span>
+            <span id="sec-home-dash" class="text-[16px] font-semibold text-blue-200/80 tabular-nums"></span>
+          </div>
+          <div id="date-home-dash" class="text-[13px] text-slate-300 font-medium mt-1">Thursday, Dec 31</div>
+
+          <div class="flex items-center gap-3 mt-3.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-amber-400/10 border border-amber-300/20 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="12" r="5"/>
+                <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/>
+                  <line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/>
+                  <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"/>
+                  <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"/>
+                </g>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[15px] font-semibold text-white leading-tight truncate">
+                <span class="temp-val" data-f="65">65°F</span> • Sunny
+              </div>
+              <div class="text-[11px] text-slate-300/85 mt-0.5 truncate">
+                H: <span class="temp-val" data-f="65">65°</span> / L: <span class="temp-val" data-f="42">42°</span> • Humidity 52% • Wind 10 mph N
+              </div>
+            </div>
+          </div>
+
+          <!-- Sunrise / Sunset Strip -->
+          <div class="glass-sub rounded-xl px-3 py-2 mt-3 text-[10.5px] text-slate-200/90 leading-relaxed">
+            Sunrise 7:19 AM / Dawn 6:53 AM • Sunset 5:40 PM / Dusk 6:06 PM • 10h 21m daylight
+          </div>
+        </div>
+
+        <!-- 2. World Clocks Row (3-column compact grid) -->
+        <div class="grid grid-cols-3 gap-2 min-w-0">
+          <!-- Sydney -->
+          <div class="glass-card rounded-xl p-2.5 flex flex-col justify-between min-w-0">
+            <div class="min-w-0">
+              <div class="text-[9.5px] font-bold text-slate-100 uppercase tracking-wide truncate">SYDNEY, AU</div>
+              <div class="text-[8.5px] font-medium text-blue-200/80 truncate">AEDT UTC+11</div>
+            </div>
+            <div id="clock-syd-dash" class="text-[15px] font-bold text-white tabular-nums mt-1.5 leading-none">--:--</div>
+            <div class="text-[10px] font-semibold text-slate-300 mt-1"><span class="temp-val" data-f="65">65°F</span></div>
+          </div>
+
+          <!-- Salinas -->
+          <div class="glass-card rounded-xl p-2.5 flex flex-col justify-between min-w-0">
+            <div class="min-w-0">
+              <div class="text-[9.5px] font-bold text-slate-100 uppercase tracking-wide truncate">SALINAS, CA</div>
+              <div class="text-[8.5px] font-medium text-blue-200/80 truncate">PST UTC-8</div>
+            </div>
+            <div id="clock-la-dash" class="text-[15px] font-bold text-white tabular-nums mt-1.5 leading-none">--:--</div>
+            <div class="text-[10px] font-semibold text-slate-300 mt-1"><span class="temp-val" data-f="60">60°F</span></div>
+          </div>
+
+          <!-- Southampton -->
+          <div class="glass-card rounded-xl p-2.5 flex flex-col justify-between min-w-0">
+            <div class="min-w-0">
+              <div class="text-[9px] font-bold text-slate-100 uppercase tracking-wide truncate">SOUTHAMPTON, UK</div>
+              <div class="text-[8.5px] font-medium text-blue-200/80 truncate">GMT UTC+0</div>
+            </div>
+            <div id="clock-lon-dash" class="text-[15px] font-bold text-white tabular-nums mt-1.5 leading-none">--:--</div>
+            <div class="text-[10px] font-semibold text-slate-300 mt-1"><span class="temp-val" data-f="40">40°F</span></div>
+          </div>
+        </div>
+
+        <!-- 3. Compact Sports Scores Row (2-column ultra-compact grid) -->
+        <div class="grid grid-cols-2 gap-2 min-w-0">
+          <!-- Tampa Bay Buccaneers -->
+          <div class="glass-card accent-bucs rounded-xl px-2.5 py-2 flex flex-col gap-1 min-w-0">
+            <div class="flex items-center justify-between gap-1 min-w-0">
+              <span class="text-[9px] font-bold tracking-wide text-slate-200 truncate">BUCS • DEC 27</span>
+            </div>
+            <div class="text-[13px] font-extrabold text-white tracking-tight tabular-nums truncate">
+              TB 26 – 9 ATL
+            </div>
+            <div class="flex">
+              <span class="text-[8.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 tracking-wide whitespace-nowrap">
+                FINAL • WIN
+              </span>
+            </div>
+          </div>
+
+          <!-- Orlando Magic -->
+          <div class="glass-card accent-magic rounded-xl px-2.5 py-2 flex flex-col gap-1 min-w-0">
+            <div class="flex items-center justify-between gap-1 min-w-0">
+              <span class="text-[9px] font-bold tracking-wide text-slate-200 truncate">MAGIC • DEC 29</span>
+            </div>
+            <div class="text-[13px] font-extrabold text-white tracking-tight tabular-nums truncate">
+              ORL 79 – 102 CHA
+            </div>
+            <div class="flex">
+              <span class="text-[8.5px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-300 tracking-wide whitespace-nowrap">
+                FINAL • LOSS
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Interactive To-Do List Card -->
+        <div class="glass-card accent-todo rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-white uppercase truncate">
+              <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+              TO-DO LIST
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-clear-done" type="button" class="hidden text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-300 hover:bg-rose-500/25 active:scale-95 transition whitespace-nowrap">
+                Clear done
+              </button>
+              <span id="todo-count-badge" class="text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200 tabular-nums whitespace-nowrap">
+                0 left
+              </span>
+            </div>
+          </div>
+
+          <form id="todo-form" class="flex items-center gap-2 min-w-0">
+            <input id="todo-input" type="text" placeholder="Add a new task..." autocomplete="off" class="flex-1 min-w-0 glass-sub rounded-xl px-3 py-2 text-[12.5px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400/60 transition" />
+            <button type="submit" aria-label="Add task" class="w-9 h-9 rounded-xl bg-sky-500/25 border border-sky-400/40 text-sky-200 hover:bg-sky-500/35 active:scale-95 transition flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+            </button>
+          </form>
+
+          <ul id="todo-list" class="space-y-1.5 min-w-0"></ul>
+        </div>
+
+        <!-- 5. Driving Times Card -->
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-2.5 min-w-0">
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-white uppercase truncate">
+              <svg class="w-3.5 h-3.5 text-blue-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 17H4a2 2 0 01-2-2v-3l2-5h14l2 5v3a2 2 0 01-2 2h-1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+              </svg>
+              DRIVING TIMES
+            </div>
+            <span class="text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 whitespace-nowrap shrink-0">
+              LIVE TRAFFIC
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 min-w-0">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="text-[11.5px] font-semibold text-white truncate">1122 Lattimore Dr</div>
+              <div class="text-[11px] text-slate-300/90 truncate">→ Winter Garden (Dillard St)</div>
+              <div class="flex items-baseline gap-2 pt-0.5">
+                <span class="text-[22px] font-bold text-emerald-400 leading-none">19 min</span>
+                <span class="text-[12px] text-slate-300 font-medium">12.4 mi</span>
+              </div>
+              <div class="text-[10.5px] text-slate-300/85 truncate">via FL-50 E • Light traffic</div>
+              <div class="text-[10px] text-slate-400 truncate">Alt: 23 min via Florida's Turnpike</div>
+            </div>
+
+            <!-- Compact Inline SVG Mini-Map -->
+            <div class="w-[104px] h-[88px] rounded-xl overflow-hidden border border-white/15 bg-slate-900/80 shrink-0">
+              <svg viewBox="0 0 120 100" class="w-full h-full block">
+                <rect width="120" height="100" fill="#132642" />
+                <ellipse cx="30" cy="68" rx="18" ry="11" fill="#1c4a7d" opacity="0.7" />
+                <ellipse cx="80" cy="24" rx="22" ry="11" fill="#1c4a7d" opacity="0.65" />
+                <ellipse cx="90" cy="78" rx="14" ry="8" fill="#1c4a7d" opacity="0.55" />
+                <path d="M22 60 Q58 82 96 42" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" />
+                <path d="M22 60 Q54 42 96 42" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" />
+                <circle cx="22" cy="60" r="5" fill="#3b82f6" stroke="#ffffff" stroke-width="1.5" />
+                <circle cx="96" cy="42" r="5" fill="#f97316" stroke="#ffffff" stroke-width="1.5" />
+                <text x="8" y="88" fill="#cbd5e1" font-size="8" font-weight="600">Clermont</text>
+                <text x="64" y="92" fill="#cbd5e1" font-size="8" font-weight="600">W. Garden</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Dual Countdown Row (AT THE VERY BOTTOM) -->
+        <div class="grid grid-cols-2 gap-2 min-w-0">
+          <!-- Christmas Pill -->
+          <div class="glass-card accent-christmas rounded-xl px-3 py-2 flex items-center justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L6 10h3l-4 7h5v5h4v-5h5l-4-7h3L12 2z"/>
+              </svg>
+              <span class="text-[11.5px] font-semibold text-white whitespace-nowrap truncate">Christmas</span>
+            </div>
+            <span id="xmas-badge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-bold text-amber-200 tabular-nums whitespace-nowrap shrink-0">
+              <span id="xmas-days">---</span>d
+            </span>
+          </div>
+
+          <!-- Nov 1 Pill -->
+          <div class="glass-card accent-nov rounded-xl px-3 py-2 flex items-center justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <span class="text-[11.5px] font-semibold text-white whitespace-nowrap truncate">Nov 1</span>
+            </div>
+            <span id="nov-badge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-[11px] font-bold text-amber-200 tabular-nums whitespace-nowrap shrink-0">
+              <span id="nov-days">---</span>d
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: WORLD ==================== -->
+      <section id="view-world" class="tab-view hidden space-y-3 min-w-0">
+        <div id="world-cards-container" class="space-y-3 min-w-0"></div>
+      </section>
+
+      <!-- ==================== TAB 3: WEATHER ==================== -->
+      <section id="view-weather" class="tab-view hidden space-y-3 min-w-0">
+        <div id="weather-cards-container" class="space-y-3 min-w-0"></div>
+      </section>
+
+      <!-- ==================== TAB 4: SETTINGS ==================== -->
+      <section id="view-settings" class="tab-view hidden space-y-3 min-w-0">
+        <div class="glass-card rounded-2xl p-4 space-y-4">
+          <div class="text-[11px] font-semibold tracking-wider text-slate-300 uppercase">Display &amp; Preferences</div>
+
+          <!-- 24-Hour Time Format -->
+          <div class="flex items-center justify-between gap-3 py-1">
+            <div class="min-w-0">
+              <div class="text-[14px] font-semibold text-white">24-Hour Time Format</div>
+              <div class="text-[11.5px] text-slate-400">Switch between 12-hour and 24-hour clocks</div>
+            </div>
+            <button id="toggle-24h" type="button" aria-label="Toggle 24-hour clock" class="toggle-track">
+              <span class="toggle-thumb"></span>
+            </button>
+          </div>
+
+          <div class="border-t border-white/10"></div>
+
+          <!-- Show Seconds -->
+          <div class="flex items-center justify-between gap-3 py-1">
+            <div class="min-w-0">
+              <div class="text-[14px] font-semibold text-white">Show Seconds</div>
+              <div class="text-[11.5px] text-slate-400">Display ticking seconds on primary clocks</div>
+            </div>
+            <button id="toggle-seconds" type="button" aria-label="Toggle seconds" class="toggle-track on">
+              <span class="toggle-thumb"></span>
+            </button>
+          </div>
+
+          <div class="border-t border-white/10"></div>
+
+          <!-- Temperature Unit -->
+          <div class="flex items-center justify-between gap-3 py-1">
+            <div class="min-w-0">
+              <div class="text-[14px] font-semibold text-white">Temperature Unit</div>
+              <div class="text-[11.5px] text-slate-400">Convert all temperatures live</div>
+            </div>
+            <div class="flex items-center bg-slate-900/70 border border-white/15 rounded-full p-0.5 shrink-0">
+              <button id="btn-unit-f" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white transition">°F</button>
+              <button id="btn-unit-c" type="button" class="px-3 py-1 rounded-full text-xs font-bold text-slate-300 transition">°C</button>
+            </div>
+          </div>
+
+          <div class="border-t border-white/10"></div>
+
+          <!-- Falling Snow -->
+          <div class="flex items-center justify-between gap-3 py-1">
+            <div class="min-w-0">
+              <div class="text-[14px] font-semibold text-white">Falling Snow</div>
+              <div class="text-[11.5px] text-slate-400">Crystalline snowflakes drifting across the screen</div>
+            </div>
+            <button id="toggle-snow" type="button" aria-label="Toggle falling snow" class="toggle-track on">
+              <span class="toggle-thumb"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-[12px] font-semibold text-white mb-1">About My Info</div>
+          <p class="text-[11.5px] text-slate-300/85 leading-relaxed">
+            Settings and your to-do list are saved automatically to your device via localStorage.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar (4 Working Tabs) -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.75rem)] max-w-[412px] bottom-nav rounded-full p-1.5 grid grid-cols-4 gap-1">
+      <button type="button" data-tab="dashboard" class="nav-item active flex flex-col items-center justify-center py-2 rounded-full text-slate-300 transition active:scale-95">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/>
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5">Dashboard</span>
+      </button>
+
+      <button type="button" data-tab="world" class="nav-item flex flex-col items-center justify-center py-2 rounded-full text-slate-300 transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/>
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5">World</span>
+      </button>
+
+      <button type="button" data-tab="weather" class="nav-item flex flex-col items-center justify-center py-2 rounded-full text-slate-300 transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5">Weather</span>
+      </button>
+
+      <button type="button" data-tab="settings" class="nav-item flex flex-col items-center justify-center py-2 rounded-full text-slate-300 transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5">Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const STORAGE_KEY = 'my_info_dashboard_prefs_v1';
+
+      const state = {
+        use24h: false,
+        showSeconds: true,
+        unit: 'F',
+        snowEnabled: true,
+        activeTab: 'dashboard'
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+          if (typeof saved.use24h === 'boolean') state.use24h = saved.use24h;
+          if (typeof saved.showSeconds === 'boolean') state.showSeconds = saved.showSeconds;
+          if (saved.unit === 'F' || saved.unit === 'C') state.unit = saved.unit;
+          if (typeof saved.snowEnabled === 'boolean') state.snowEnabled = saved.snowEnabled;
+        }
+      } catch (e) {}
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            use24h: state.use24h,
+            showSeconds: state.showSeconds,
+            unit: state.unit,
+            snowEnabled: state.snowEnabled
+          }));
+        } catch (e) {}
+      }
+
+      const cities = [
+        {
+          id: 'home',
+          name: 'HOME (Clermont, FL)',
+          tz: 'America/New_York',
+          offsetLabel: 'EST (UTC-5)',
+          diffFromHome: 'Local time',
+          tempF: 65,
+          feelsLikeF: 65,
+          highF: 65,
+          lowF: 42,
+          condition: 'Sunny',
+          humidity: '52%',
+          wind: '10 mph N',
+          sunInfo: 'Sunrise 7:19 AM • Sunset 5:40 PM',
+          icon: 'sun'
+        },
+        {
+          id: 'syd',
+          name: 'Sydney, Australia',
+          tz: 'Australia/Sydney',
+          offsetLabel: 'AEDT (UTC+11)',
+          diffFromHome: '+16 hrs from Home',
+          tempF: 65,
+          feelsLikeF: 65,
+          highF: 73,
+          lowF: 63,
+          condition: 'Mostly Sunny',
+          humidity: '74%',
+          wind: '19 mph SW',
+          sunInfo: 'Sunrise 5:46 AM • Sunset 8:09 PM',
+          icon: 'partly'
+        },
+        {
+          id: 'la',
+          name: 'Salinas, CA',
+          tz: 'America/Los_Angeles',
+          offsetLabel: 'PST (UTC-8)',
+          diffFromHome: '-3 hrs from Home',
+          tempF: 60,
+          feelsLikeF: 59,
+          highF: 60,
+          lowF: 58,
+          condition: 'Light Rain',
+          humidity: '93%',
+          wind: '9 mph S',
+          sunInfo: 'Sunrise 7:18 AM • Sunset 5:02 PM',
+          icon: 'rain'
+        },
+        {
+          id: 'lon',
+          name: 'Southampton, UK',
+          tz: 'Europe/London',
+          offsetLabel: 'GMT (UTC+0)',
+          diffFromHome: '+5 hrs from Home',
+          tempF: 40,
+          feelsLikeF: 32,
+          highF: 45,
+          lowF: 38,
+          condition: 'Clear',
+          humidity: '76%',
+          wind: '12 mph W',
+          sunInfo: 'Sunrise 8:09 AM • Sunset 4:09 PM',
+          icon: 'moon'
+        }
+      ];
+
+      function getWeatherSVG(type) {
+        if (type === 'sun') {
+          return `<svg class="w-7 h-7 text-amber-400" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"/><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"/></g></svg>`;
+        }
+        if (type === 'partly') {
+          return `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none"><circle cx="9.5" cy="9.5" r="4" fill="#fbbf24"/><path d="M10 18h7.5a3.5 3.5 0 00.6-6.95A4.5 4.5 0 009.4 10a3.5 3.5 0 00.6 8z" fill="#e2e8f0"/></svg>`;
+        }
+        if (type === 'rain') {
+          return `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none"><path d="M6.5 14h11a3.5 3.5 0 00.5-6.96A4.5 4.5 0 009.3 6.2 3.5 3.5 0 006.5 14z" fill="#94a3b8"/><path d="M8.5 17l-1 3M12.5 17l-1 3M16.5 17l-1 3" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+        }
+        return `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none"><path d="M16.5 14.5A6 6 0 019.5 7.5c0-.66.1-1.3.3-1.9A6.5 6.5 0 1018.4 14.2c-.6.2-1.24.3-1.9.3z" fill="#cbd5e1"/><circle cx="17.5" cy="6.5" r="1" fill="#fde047"/></svg>`;
+      }
+
+      function formatTemp(f, includeUnit = true) {
+        if (state.unit === 'C') {
+          const c = Math.round(((f - 32) * 5) / 9);
+          return includeUnit ? `${c}°C` : `${c}°`;
+        }
+        return includeUnit ? `${f}°F` : `${f}°`;
+      }
+
+      function updateAllTemps() {
+        document.querySelectorAll('.temp-val').forEach(el => {
+          const f = Number(el.getAttribute('data-f'));
+          const includeUnit = el.textContent.includes('F') || el.textContent.includes('C');
+          el.textContent = formatTemp(f, includeUnit);
+        });
+        renderWeatherTab();
+      }
+
+      function syncSettingsUI() {
+        document.getElementById('toggle-24h').classList.toggle('on', state.use24h);
+        document.getElementById('toggle-seconds').classList.toggle('on', state.showSeconds);
+        document.getElementById('toggle-snow').classList.toggle('on', state.snowEnabled);
+        document.getElementById('btn-header-snow').classList.toggle('active', state.snowEnabled);
+
+        const btnF = document.getElementById('btn-unit-f');
+        const btnC = document.getElementById('btn-unit-c');
+        if (state.unit === 'F') {
+          btnF.classList.add('bg-blue-600', 'text-white');
+          btnF.classList.remove('text-slate-300');
+          btnC.classList.remove('bg-blue-600', 'text-white');
+          btnC.classList.add('text-slate-300');
+        } else {
+          btnC.classList.add('bg-blue-600', 'text-white');
+          btnC.classList.remove('text-slate-300');
+          btnF.classList.remove('bg-blue-600', 'text-white');
+          btnF.classList.add('text-slate-300');
+        }
+      }
+
+      function formatTimeParts(date, tz) {
+        const main = new Intl.DateTimeFormat('en-US', {
+          timeZone: tz,
+          hour: state.use24h ? '2-digit' : 'numeric',
+          minute: '2-digit',
+          hour12: !state.use24h
+        }).format(date);
+
+        const sec = new Intl.DateTimeFormat('en-US', {
+          timeZone: tz,
+          second: '2-digit'
+        }).format(date).padStart(2, '0');
+
+        const fullDate = new Intl.DateTimeFormat('en-US', {
+          timeZone: tz,
+          weekday: 'long',
+          month: 'short',
+          day: 'numeric'
+        }).format(date);
+
+        return { main, sec, fullDate };
+      }
+
+      function updateCountdowns(now) {
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        const day = now.getDate();
+
+        const xmasBadge = document.getElementById('xmas-badge');
+        if (month === 11 && day === 25) {
+          xmasBadge.textContent = 'Today!';
+        } else {
+          const xmasYear = (month === 11 && day > 25) ? year + 1 : year;
+          const xmasTarget = new Date(xmasYear, 11, 25, 0, 0, 0, 0);
+          const xmasDays = Math.ceil(Math.max(0, xmasTarget.getTime() - now.getTime()) / 86400000);
+          xmasBadge.innerHTML = `<span id="xmas-days">${xmasDays}</span>d`;
+        }
+
+        const novBadge = document.getElementById('nov-badge');
+        if (month === 10 && day === 1) {
+          novBadge.textContent = 'Today!';
+        } else {
+          const novYear = (month > 10 || (month === 10 && day > 1)) ? year + 1 : year;
+          const novTarget = new Date(novYear, 10, 1, 0, 0, 0, 0);
+          const novDays = Math.ceil(Math.max(0, novTarget.getTime() - now.getTime()) / 86400000);
+          novBadge.innerHTML = `<span id="nov-days">${novDays}</span>d`;
+        }
+      }
+
+      function updateClocks() {
+        const now = new Date();
+
+        const home = formatTimeParts(now, 'America/New_York');
+        document.getElementById('clock-home-dash').textContent = home.main;
+        document.getElementById('sec-home-dash').textContent = state.showSeconds ? `:${home.sec}` : '';
+        document.getElementById('date-home-dash').textContent = home.fullDate;
+
+        document.getElementById('clock-syd-dash').textContent = formatTimeParts(now, 'Australia/Sydney').main;
+        document.getElementById('clock-la-dash').textContent = formatTimeParts(now, 'America/Los_Angeles').main;
+        document.getElementById('clock-lon-dash').textContent = formatTimeParts(now, 'Europe/London').main;
+
+        cities.forEach(c => {
+          const elClock = document.getElementById(`world-clock-${c.id}`);
+          const elDate = document.getElementById(`world-date-${c.id}`);
+          if (elClock && elDate) {
+            const p = formatTimeParts(now, c.tz);
+            elClock.textContent = state.showSeconds ? `${p.main} :${p.sec}` : p.main;
+            elDate.textContent = p.fullDate;
+          }
+        });
+
+        updateCountdowns(now);
+      }
+
+      function renderWorldTab() {
+        const container = document.getElementById('world-cards-container');
+        container.innerHTML = cities.map(c => `
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-1 min-w-0">
+              <span class="text-[12px] font-bold text-white uppercase tracking-wide truncate">${c.name}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-200/15 border border-blue-200/20 text-blue-100 shrink-0">${c.offsetLabel}</span>
+            </div>
+            <div id="world-clock-${c.id}" class="text-[32px] font-bold text-white tabular-nums leading-tight">--:--</div>
+            <div class="flex items-center justify-between mt-1.5 text-[12px]">
+              <span id="world-date-${c.id}" class="text-slate-300">--</span>
+              <span class="text-blue-200/90 font-medium">${c.diffFromHome}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderWeatherTab() {
+        const container = document.getElementById('weather-cards-container');
+        container.innerHTML = cities.map(c => `
+          <div class="glass-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                  ${getWeatherSVG(c.icon)}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[13px] font-bold text-white truncate">${c.name}</div>
+                  <div class="text-[12px] text-slate-200">${c.condition} • Feels like ${formatTemp(c.feelsLikeF, true)}</div>
+                  <div class="text-[10.5px] text-slate-400 truncate">Humidity ${c.humidity} • Wind ${c.wind}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[22px] font-bold text-white leading-none">${formatTemp(c.tempF, true)}</div>
+                <div class="text-[11px] text-slate-300 mt-1">H:${formatTemp(c.highF, false)} L:${formatTemp(c.lowF, false)}</div>
+              </div>
+            </div>
+            <div class="glass-sub rounded-xl px-3 py-1.5 text-[10.5px] text-slate-300">${c.sunInfo}</div>
+          </div>
+        `).join('');
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+        document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+
+        const subtitles = {
+          dashboard: 'Dashboard Overview',
+          world: 'World Clocks & Offsets',
+          weather: 'Weather Forecast',
+          settings: 'App Preferences'
+        };
+        document.getElementById('header-subtitle').textContent = subtitles[tabName];
+        updateClocks();
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 2000);
+      }
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('btn-header-settings').addEventListener('click', () => switchTab('settings'));
+      document.getElementById('btn-header-profile').addEventListener('click', () => showToast('Profile: HOME (Clermont, FL)'));
+
+      document.getElementById('toggle-24h').addEventListener('click', () => {
+        state.use24h = !state.use24h;
+        saveState();
+        syncSettingsUI();
+        updateClocks();
+        showToast(state.use24h ? '24-hour clock enabled' : '12-hour clock enabled');
+      });
+
+      document.getElementById('toggle-seconds').addEventListener('click', () => {
+        state.showSeconds = !state.showSeconds;
+        saveState();
+        syncSettingsUI();
+        updateClocks();
+        showToast(state.showSeconds ? 'Seconds shown' : 'Seconds hidden');
+      });
+
+      document.getElementById('btn-unit-f').addEventListener('click', () => {
+        if (state.unit === 'F') return;
+        state.unit = 'F';
+        saveState();
+        syncSettingsUI();
+        updateAllTemps();
+        showToast('Units set to Fahrenheit (°F)');
+      });
+
+      document.getElementById('btn-unit-c').addEventListener('click', () => {
+        if (state.unit === 'C') return;
+        state.unit = 'C';
+        saveState();
+        syncSettingsUI();
+        updateAllTemps();
+        showToast('Units set to Celsius (°C)');
+      });
+
+      // ==================== CRYSTALLINE SNOWFALL ENGINE ====================
+      const snowCanvas = document.getElementById('snow-canvas');
+      const snowCtx = snowCanvas.getContext('2d');
+      let snowRafId = null;
+      let snowWidth = window.innerWidth;
+      let snowHeight = window.innerHeight;
+      let snowDpr = Math.min(window.devicePixelRatio || 1, 2);
+      let snowParticles = [];
+
+      function resizeSnowCanvas() {
+        snowWidth = window.innerWidth;
+        snowHeight = window.innerHeight;
+        snowDpr = Math.min(window.devicePixelRatio || 1, 2);
+        snowCanvas.width = Math.floor(snowWidth * snowDpr);
+        snowCanvas.height = Math.floor(snowHeight * snowDpr);
+        snowCanvas.style.width = `${snowWidth}px`;
+        snowCanvas.style.height = `${snowHeight}px`;
+        snowCtx.setTransform(snowDpr, 0, 0, snowDpr, 0, 0);
+      }
+
+      function createSnowParticle(randomY = false) {
+        const isCrystal = Math.random() < 0.48;
+        return {
+          x: Math.random() * snowWidth,
+          y: randomY ? Math.random() * snowHeight : -16 - Math.random() * 40,
+          radius: isCrystal ? 3.8 + Math.random() * 4.8 : 1.0 + Math.random() * 2.1,
+          speedY: isCrystal ? 0.55 + Math.random() * 0.95 : 0.35 + Math.random() * 0.85,
+          driftAmp: 0.25 + Math.random() * 0.55,
+          driftSpeed: 0.008 + Math.random() * 0.015,
+          phase: Math.random() * Math.PI * 2,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.018,
+          alpha: isCrystal ? 0.42 + Math.random() * 0.45 : 0.25 + Math.random() * 0.45,
+          isCrystal
+        };
+      }
+
+      function initSnowParticles() {
+        const targetCount = Math.min(85, Math.max(40, Math.floor((snowWidth * snowHeight) / 14000)));
+        snowParticles = [];
+        for (let i = 0; i < targetCount; i++) {
+          snowParticles.push(createSnowParticle(true));
+        }
+      }
+
+      function drawCrystalFlake(ctx, radius, alpha) {
+        ctx.strokeStyle = `rgba(224, 242, 254, ${alpha})`;
+        ctx.lineWidth = Math.max(0.75, radius * 0.14);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const theta = (Math.PI / 3) * i;
+          const cos = Math.cos(theta);
+          const sin = Math.sin(theta);
+          ctx.moveTo(0, 0);
+          ctx.lineTo(cos * radius, sin * radius);
+          const bx = cos * radius * 0.58;
+          const by = sin * radius * 0.58;
+          const branchLen = radius * 0.32;
+          const b1 = theta + Math.PI / 5;
+          const b2 = theta - Math.PI / 5;
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx + Math.cos(b1) * branchLen, by + Math.sin(b1) * branchLen);
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx + Math.cos(b2) * branchLen, by + Math.sin(b2) * branchLen);
+        }
+        ctx.stroke();
+      }
+
+      function stepSnow() {
+        if (!state.snowEnabled) {
+          snowRafId = null;
+          return;
+        }
+        snowCtx.clearRect(0, 0, snowWidth, snowHeight);
+        for (let i = 0; i < snowParticles.length; i++) {
+          const p = snowParticles[i];
+          p.phase += p.driftSpeed;
+          p.y += p.speedY;
+          p.x += Math.sin(p.phase) * p.driftAmp;
+          p.angle += p.spin;
+
+          if (p.y > snowHeight + 20) {
+            snowParticles[i] = createSnowParticle(false);
+            continue;
+          }
+          if (p.x > snowWidth + 20) p.x = -20;
+          if (p.x < -20) p.x = snowWidth + 20;
+
+          if (p.isCrystal) {
+            snowCtx.save();
+            snowCtx.translate(p.x, p.y);
+            snowCtx.rotate(p.angle);
+            drawCrystalFlake(snowCtx, p.radius, p.alpha);
+            snowCtx.restore();
+          } else {
+            snowCtx.beginPath();
+            snowCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            snowCtx.fillStyle = `rgba(241, 245, 249, ${p.alpha})`;
+            snowCtx.fill();
+          }
+        }
+        snowRafId = requestAnimationFrame(stepSnow);
+      }
+
+      function startSnow() {
+        snowCanvas.classList.remove('off');
+        if (snowParticles.length === 0) {
+          resizeSnowCanvas();
+          initSnowParticles();
+        }
+        if (!snowRafId) {
+          snowRafId = requestAnimationFrame(stepSnow);
+        }
+      }
+
+      function stopSnow() {
+        snowCanvas.classList.add('off');
+        if (snowRafId) {
+          cancelAnimationFrame(snowRafId);
+          snowRafId = null;
+        }
+        snowCtx.clearRect(0, 0, snowWidth, snowHeight);
+      }
+
+      function setSnowEnabled(enabled, announce = true) {
+        state.snowEnabled = enabled;
+        saveState();
+        syncSettingsUI();
+        if (enabled) startSnow();
+        else stopSnow();
+        if (announce) showToast(enabled ? 'Falling snow ON' : 'Falling snow OFF');
+      }
+
+      document.getElementById('btn-header-snow').addEventListener('click', () => setSnowEnabled(!state.snowEnabled, true));
+      document.getElementById('toggle-snow').addEventListener('click', () => setSnowEnabled(!state.snowEnabled, true));
+
+      window.addEventListener('resize', () => {
+        resizeSnowCanvas();
+        if (state.snowEnabled && snowParticles.length === 0) initSnowParticles();
+      });
+
+      // ==================== TO-DO LIST LOGIC ====================
+      const TODO_KEY = 'my_info_dashboard_todos_v1';
+      const defaultTodos = [
+        { id: 't1', text: 'Check Home Assistant backup', done: false },
+        { id: 't2', text: 'Review weekly schedule', done: false },
+        { id: 't3', text: "Prep for New Year's", done: false }
+      ];
+
+      let todos = [];
+      try {
+        const savedTodos = JSON.parse(localStorage.getItem(TODO_KEY) || 'null');
+        todos = Array.isArray(savedTodos) ? savedTodos : [...defaultTodos];
+      } catch (e) {
+        todos = [...defaultTodos];
+      }
+
+      function saveTodos() {
+        try {
+          localStorage.setItem(TODO_KEY, JSON.stringify(todos));
+        } catch (e) {}
+      }
+
+      function renderTodos() {
+        const list = document.getElementById('todo-list');
+        const badge = document.getElementById('todo-count-badge');
+        const clearBtn = document.getElementById('btn-clear-done');
+
+        const remaining = todos.filter(t => !t.done).length;
+        const doneCount = todos.length - remaining;
+        badge.textContent = `${remaining} left`;
+        clearBtn.classList.toggle('hidden', doneCount === 0);
+
+        if (todos.length === 0) {
+          list.innerHTML = `<li class="text-center text-[11.5px] text-slate-400 py-2">All caught up! Add a task above.</li>`;
+          return;
+        }
+
+        list.innerHTML = '';
+        todos.forEach(item => {
+          const li = document.createElement('li');
+          li.className = `todo-item ${item.done ? 'completed' : ''} glass-sub rounded-xl px-2.5 py-2 flex items-center gap-2.5 min-w-0`;
+
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.setAttribute('aria-label', item.done ? 'Mark incomplete' : 'Mark complete');
+          checkBtn.className = `w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition active:scale-90 ${
+            item.done
+              ? 'bg-sky-500/30 border-sky-400 text-sky-200'
+              : 'bg-slate-900/60 border-white/25 text-transparent hover:border-sky-300/60'
+          }`;
+          checkBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+          checkBtn.addEventListener('click', () => {
+            item.done = !item.done;
+            saveTodos();
+            renderTodos();
+          });
+
+          const textSpan = document.createElement('span');
+          textSpan.className = 'todo-item-text flex-1 min-w-0 text-[12.5px] text-slate-100 leading-snug break-words cursor-pointer';
+          textSpan.textContent = item.text;
+          textSpan.addEventListener('click', () => {
+            item.done = !item.done;
+            saveTodos();
+            renderTodos();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.setAttribute('aria-label', 'Delete task');
+          delBtn.className = 'w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 active:scale-90 transition shrink-0';
+          delBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+          delBtn.addEventListener('click', () => {
+            todos = todos.filter(t => t.id !== item.id);
+            saveTodos();
+            renderTodos();
+          });
+
+          li.appendChild(checkBtn);
+          li.appendChild(textSpan);
+          li.appendChild(delBtn);
+          list.appendChild(li);
+        });
+      }
+
+      document.getElementById('todo-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('todo-input');
+        const text = input.value.trim();
+        if (!text) return;
+        todos.unshift({ id: `t-${Date.now()}`, text, done: false });
+        input.value = '';
+        saveTodos();
+        renderTodos();
+      });
+
+      document.getElementById('btn-clear-done').addEventListener('click', () => {
+        todos = todos.filter(t => !t.done);
+        saveTodos();
+        renderTodos();
+        showToast('Cleared completed tasks');
+      });
+
+      // Initialize App
+      resizeSnowCanvas();
+      initSnowParticles();
+      if (state.snowEnabled) startSnow();
+      else stopSnow();
+      renderWorldTab();
+      renderWeatherTab();
+      renderTodos();
+      syncSettingsUI();
+      updateAllTemps();
+      updateClocks();
+      setInterval(updateClocks, 1000);
+    });
+  </script>
+</body>
+</html>
