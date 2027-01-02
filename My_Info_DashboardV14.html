@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Info Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(14, 165, 233, 0.12), transparent 50%),
+        linear-gradient(165deg, #071324 0%, #0b1b33 45%, #081528 100%);
+      color: #f1f5f9;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      min-width: 0;
+    }
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .accent-home { border-color: rgba(56, 189, 248, 0.26); }
+    .accent-stlucia { border-color: rgba(45, 212, 191, 0.25); }
+    .accent-lhr { border-color: rgba(96, 165, 250, 0.26); }
+    .accent-mry { border-color: rgba(167, 139, 250, 0.26); }
+    .accent-mammoth { border-color: rgba(125, 211, 252, 0.30); }
+    .accent-shib { border-color: rgba(251, 146, 60, 0.25); }
+
+    .modal-backdrop {
+      background: rgba(3, 8, 18, 0.76);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .modal-panel {
+      background: linear-gradient(160deg, rgba(12, 27, 50, 0.96), rgba(7, 18, 35, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+      display: none;
+    }
+    #snow-canvas.active {
+      display: block;
+    }
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .live-dot {
+      animation: pulse-dot 1.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-white">
+  <!-- Full-screen Crystalline Snowfall Overlay -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] hidden px-4 py-2 rounded-full bg-slate-900/95 border border-white/15 text-xs font-medium text-white shadow-2xl whitespace-nowrap"></div>
+
+  <!-- App Container -->
+  <div class="relative z-10 max-w-md mx-auto min-h-screen flex flex-col px-3 pt-3 pb-24">
+    <!-- 1. Top Header (Title-Free, Centered 6-Icon Row) -->
+    <header class="flex items-center justify-center gap-2.5 sm:gap-3 py-2 mb-3">
+      <!-- 1) Tennis Ball -->
+      <button id="btn-open-tennis" type="button" aria-label="2027 ATP & WTA Tennis Schedule" title="Tennis Schedule"
+        class="w-11 h-11 rounded-full glass-pill flex items-center justify-center transition active:scale-95 hover:bg-white/15 shrink-0 border-[#c6f432]/40">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#c6f432" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M5.6 5.6a9 9 0 0 1 0 12.8" />
+          <path d="M18.4 5.6a9 9 0 0 0 0 12.8" />
+        </svg>
+      </button>
+
+      <!-- 2) Premier League Football -->
+      <button id="btn-open-epl" type="button" aria-label="2026-27 Premier League Fixtures & Table" title="Premier League"
+        class="w-11 h-11 rounded-full glass-pill flex items-center justify-center transition active:scale-95 hover:bg-white/15 shrink-0 border-[#a78bfa]/40">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <polygon points="12 7 15.8 9.8 14.3 14.2 9.7 14.2 8.2 9.8" />
+          <path d="M12 3v4M19.8 8.5l-4 1.3M16.8 18.5l-2.5-4.3M7.2 18.5l2.5-4.3M4.2 8.5l4 1.3" />
+        </svg>
+      </button>
+
+      <!-- 3) Golf Flag/Pin -->
+      <button id="btn-open-golf" type="button" aria-label="2027 PGA & DP World Tour Schedule" title="Golf Schedule"
+        class="w-11 h-11 rounded-full glass-pill flex items-center justify-center transition active:scale-95 hover:bg-white/15 shrink-0 border-[#34d399]/40">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 20V4" />
+          <path d="M7 4l10 4-10 4" />
+          <ellipse cx="10" cy="20" rx="5" ry="1.8" />
+        </svg>
+      </button>
+
+      <!-- 4) NFL Football -->
+      <button id="btn-open-nfl" type="button" aria-label="2026-27 NFL Schedule & Playoffs" title="NFL Schedule"
+        class="w-11 h-11 rounded-full glass-pill flex items-center justify-center transition active:scale-95 hover:bg-white/15 shrink-0 border-[#fb923c]/40">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)" />
+          <path d="M9.5 14.5l5-5" />
+          <path d="M10.2 11.4l2.4 2.4M12 9.6l2.4 2.4" />
+        </svg>
+      </button>
+
+      <!-- 5) NBA Basketball -->
+      <button id="btn-open-nba" type="button" aria-label="2026-27 NBA Schedule & Standings" title="NBA Schedule"
+        class="w-11 h-11 rounded-full glass-pill flex items-center justify-center transition active:scale-95 hover:bg-white/15 shrink-0 border-[#f97316]/40">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18" />
+          <path d="M12 3v18" />
+          <path d="M6 5.5a9 9 0 0 1 0 13" />
+          <path d="M18 5.5a9 9 0 0 0 0 13" />
+        </svg>
+      </button>
+
+      <!-- 6) Snowflake Toggle -->
+      <button id="btn-toggle-snow-header" type="button" aria-label="Toggle Falling Snow" title="Toggle Snowfall"
+        class="w-11 h-11 rounded-full glass-pill flex items-center justify-center transition active:scale-95 hover:bg-white/15 shrink-0 border-sky-300/40 text-sky-200">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" />
+          <path d="M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- MAIN TABS -->
+    <main class="flex-1 space-y-3 min-w-0">
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="space-y-3 min-w-0">
+        <!-- Home • Clermont, FL Card (Condensed) -->
+        <div class="glass-card accent-home rounded-2xl p-3.5 space-y-2 min-w-0">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <span class="text-[10px] font-bold tracking-widest uppercase text-sky-300 truncate">HOME • CLERMONT, FL</span>
+            <span id="clermont-date" class="text-[10px] text-slate-300/80 whitespace-nowrap shrink-0">Sat, Jan 2</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div id="clermont-time" class="text-[22px] sm:text-[24px] font-bold tracking-tight text-white leading-none whitespace-nowrap shrink-0">--:-- --</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div id="clermont-icon" class="w-7 h-7 flex items-center justify-center"></div>
+              <div class="text-right leading-tight">
+                <div id="clermont-temp" class="text-lg font-bold text-white whitespace-nowrap" data-temp-f="66">66°F</div>
+                <div id="clermont-cond" class="text-[9.5px] text-slate-300/80 whitespace-nowrap">Clear</div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-1.5 border-t border-white/10 flex items-center justify-between gap-1 text-[9.5px] text-slate-300/90 flex-nowrap whitespace-nowrap overflow-hidden">
+            <span><span class="text-slate-400">Dawn</span> 6:54 AM</span>
+            <span class="text-white/25">•</span>
+            <span><span class="text-amber-300/90">Rise</span> 7:19 AM</span>
+            <span class="text-white/25">•</span>
+            <span><span class="text-orange-300/90">Set</span> 5:41 PM</span>
+            <span class="text-white/25">•</span>
+            <span><span class="text-indigo-300/90">Dusk</span> 6:05 PM</span>
+          </div>
+        </div>
+
+        <!-- 3-Column World Clocks -->
+        <div class="grid grid-cols-3 gap-2 min-w-0">
+          <!-- Sydney -->
+          <div class="glass-card rounded-2xl p-2.5 flex flex-col items-center text-center min-w-0">
+            <span class="text-[10px] font-semibold tracking-wider uppercase text-slate-300 truncate w-full">Sydney</span>
+            <div id="clock-sydney" class="text-xs font-bold text-white mt-0.5 whitespace-nowrap">--:--</div>
+            <div id="icon-sydney" class="w-6 h-6 my-1 flex items-center justify-center"></div>
+            <div id="temp-sydney" class="text-xs font-semibold text-sky-200 whitespace-nowrap" data-temp-f="79">79°F</div>
+          </div>
+          <!-- Salinas -->
+          <div class="glass-card rounded-2xl p-2.5 flex flex-col items-center text-center min-w-0">
+            <span class="text-[10px] font-semibold tracking-wider uppercase text-slate-300 truncate w-full">Salinas</span>
+            <div id="clock-salinas" class="text-xs font-bold text-white mt-0.5 whitespace-nowrap">--:--</div>
+            <div id="icon-salinas" class="w-6 h-6 my-1 flex items-center justify-center"></div>
+            <div id="temp-salinas" class="text-xs font-semibold text-sky-200 whitespace-nowrap" data-temp-f="54">54°F</div>
+          </div>
+          <!-- Southampton -->
+          <div class="glass-card rounded-2xl p-2.5 flex flex-col items-center text-center min-w-0">
+            <span class="text-[10px] font-semibold tracking-wider uppercase text-slate-300 truncate w-full">S'hampton</span>
+            <div id="clock-southampton" class="text-xs font-bold text-white mt-0.5 whitespace-nowrap">--:--</div>
+            <div id="icon-southampton" class="w-6 h-6 my-1 flex items-center justify-center"></div>
+            <div id="temp-southampton" class="text-xs font-semibold text-sky-200 whitespace-nowrap" data-temp-f="44">44°F</div>
+          </div>
+        </div>
+
+        <!-- Playing Today Card (My 7 Teams/Athletes) -->
+        <div class="glass-card rounded-2xl p-3 space-y-2 min-w-0 border-amber-400/30">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 live-dot shrink-0"></span>
+              <span class="text-[10px] font-bold tracking-widest uppercase text-amber-200 truncate">Playing Today</span>
+              <span class="text-[9.5px] text-slate-400 whitespace-nowrap">Sat, Jan 2</span>
+            </div>
+            <button id="btn-toggle-all-teams" type="button" aria-expanded="false"
+              class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-[9.5px] font-semibold text-slate-200 transition active:scale-95 whitespace-nowrap shrink-0">
+              All 7 Teams ▾
+            </button>
+          </div>
+          <div id="playing-today-active" class="space-y-1.5 min-w-0"></div>
+          <div id="playing-today-drawer" class="hidden pt-2 border-t border-white/10 space-y-1.5 min-w-0"></div>
+        </div>
+
+        <!-- 2x2 Live Sports Grid -->
+        <div class="glass-card rounded-2xl p-3 space-y-2 min-w-0">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot shrink-0"></span>
+              <span class="text-[10px] font-bold tracking-widest uppercase text-slate-200 truncate">Live Scores</span>
+              <span id="sports-updated-label" class="text-[9.5px] text-slate-400 truncate">Jan 2</span>
+            </div>
+            <button id="btn-sports-refresh" type="button" aria-label="Refresh Live Scores"
+              class="p-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-sky-200 transition active:scale-95 shrink-0">
+              <svg id="sports-refresh-icon" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+          </div>
+          <div id="sports-grid" class="grid grid-cols-2 gap-2 min-w-0"></div>
+        </div>
+
+        <!-- St. Lucia Weather Card (Tappable) -->
+        <button id="btn-open-stlucia" type="button"
+          class="w-full text-left glass-card accent-stlucia rounded-2xl p-3.5 transition active:scale-[0.99] hover:bg-white/[0.09] min-w-0">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold tracking-wider uppercase text-teal-200 truncate">St. Lucia</span>
+                <span class="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-teal-400/20 border border-teal-300/30 text-teal-200 whitespace-nowrap">10-Day ›</span>
+              </div>
+              <div id="clock-stlucia" class="text-sm font-bold text-white mt-0.5 whitespace-nowrap">--:-- AST</div>
+              <div class="text-[10px] text-slate-300/80 mt-0.5 truncate">Partly Sunny • Sea 80°F</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div id="icon-stlucia" class="w-8 h-8 flex items-center justify-center"></div>
+              <div id="temp-stlucia" class="text-xl font-bold text-white whitespace-nowrap" data-temp-f="83">83°F</div>
+            </div>
+          </div>
+        </button>
+
+        <!-- Gulf Ocean Temps Card -->
+        <div class="glass-card rounded-2xl p-3.5 space-y-2.5 min-w-0 border-cyan-400/25">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <svg class="w-4 h-4 text-cyan-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />
+                <path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />
+              </svg>
+              <span class="text-[10.5px] font-bold tracking-widest uppercase text-cyan-200 truncate">Gulf Ocean Temps</span>
+              <span id="gulf-updated-label" class="text-[9.5px] text-slate-400 truncate">Jan 2</span>
+            </div>
+            <button id="btn-gulf-refresh" type="button" aria-label="Refresh Gulf ocean temperatures"
+              class="p-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-cyan-200 transition active:scale-95 shrink-0">
+              <svg id="gulf-refresh-icon" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 min-w-0">
+            <!-- Clearwater Beach -->
+            <div class="rounded-xl bg-white/[0.05] border border-white/10 p-2.5 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold text-white truncate">Clearwater</span>
+                <span id="gulf-cw-pill" class="text-[8.5px] font-bold px-1.5 py-0.5 rounded-full bg-cyan-400/20 text-cyan-200 shrink-0">Brisk</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-1.5 gap-1">
+                <div id="gulf-cw-temp" class="text-base font-extrabold text-white leading-none whitespace-nowrap">58.6°F</div>
+                <span class="text-[8px] text-slate-400 whitespace-nowrap truncate">8726724</span>
+              </div>
+            </div>
+            <!-- Siesta Key -->
+            <div class="rounded-xl bg-white/[0.05] border border-white/10 p-2.5 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold text-white truncate">Siesta Key</span>
+                <span id="gulf-sk-pill" class="text-[8.5px] font-bold px-1.5 py-0.5 rounded-full bg-cyan-400/20 text-cyan-200 shrink-0">Brisk</span>
+              </div>
+              <div class="flex items-baseline justify-between mt-1.5 gap-1">
+                <div id="gulf-sk-temp" class="text-base font-extrabold text-white leading-none whitespace-nowrap">60.0°F</div>
+                <span class="text-[8px] text-slate-400 whitespace-nowrap truncate">8726384</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flight Tracker 1: MCO -> LHR (Nonstop) -->
+        <div class="glass-card accent-lhr rounded-2xl p-3.5 space-y-2.5 min-w-0">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-white">MCO → LHR</span>
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-sky-400/20 border border-sky-300/30 text-sky-200">NONSTOP</span>
+                <span id="lhr-status-pill" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-emerald-200">UNDER TARGET</span>
+              </div>
+              <div id="lhr-airline-display" class="text-[10px] text-slate-300/80 mt-0.5 truncate">Virgin Atlantic / Delta • Nonstop</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div id="lhr-price-display" class="text-xl font-extrabold text-white leading-none">$891</div>
+              <div id="lhr-target-display" class="text-[9.5px] text-slate-300/80 mt-0.5">Target $900</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
+            <a href="https://www.google.com/travel/flights?q=Nonstop%20flights%20from%20MCO%20to%20LHR" target="_blank" rel="noopener noreferrer"
+              class="text-[10px] font-semibold text-sky-300 hover:text-sky-200 transition">Check Nonstop ↗</a>
+            <button id="btn-lhr-edit" type="button"
+              class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-[10px] font-semibold text-white transition active:scale-95">Edit</button>
+          </div>
+          <div id="lhr-drawer" class="hidden pt-2 border-t border-white/10 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block text-[10px] text-slate-300">Price ($)
+                <input id="input-lhr-price" type="number" class="mt-0.5 w-full rounded-lg bg-slate-900/80 border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400" />
+              </label>
+              <label class="block text-[10px] text-slate-300">Target ($)
+                <input id="input-lhr-target" type="number" class="mt-0.5 w-full rounded-lg bg-slate-900/80 border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400" />
+              </label>
+            </div>
+            <label class="block text-[10px] text-slate-300">Airline / Notes
+              <input id="input-lhr-airline" type="text" class="mt-0.5 w-full rounded-lg bg-slate-900/80 border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400" />
+            </label>
+            <div class="flex justify-end gap-2">
+              <button id="btn-lhr-cancel" type="button" class="px-3 py-1 rounded-full bg-white/10 text-[10px] font-semibold text-slate-200">Cancel</button>
+              <button id="btn-lhr-save" type="button" class="px-3 py-1 rounded-full bg-sky-500 text-[10px] font-bold text-slate-950">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flight Tracker 2: MCO -> MRY (1-Stop) -->
+        <div class="glass-card accent-mry rounded-2xl p-3.5 space-y-2.5 min-w-0">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-white">MCO → MRY</span>
+                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-violet-400/20 border border-violet-300/30 text-violet-200">1-STOP</span>
+                <span id="mry-status-pill" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-emerald-200">UNDER TARGET</span>
+              </div>
+              <div id="mry-airline-display" class="text-[10px] text-slate-300/80 mt-0.5 truncate">United / American • 1-Stop (Typ. $448–$649)</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div id="mry-price-display" class="text-xl font-extrabold text-white leading-none">$324</div>
+              <div id="mry-target-display" class="text-[9.5px] text-slate-300/80 mt-0.5">Target $350</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
+            <a href="https://www.google.com/travel/flights?q=Flights%20from%20MCO%20to%20MRY" target="_blank" rel="noopener noreferrer"
+              class="text-[10px] font-semibold text-violet-300 hover:text-violet-200 transition">Check Live ↗</a>
+            <button id="btn-mry-edit" type="button"
+              class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-[10px] font-semibold text-white transition active:scale-95">Edit</button>
+          </div>
+          <div id="mry-drawer" class="hidden pt-2 border-t border-white/10 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block text-[10px] text-slate-300">Price ($)
+                <input id="input-mry-price" type="number" class="mt-0.5 w-full rounded-lg bg-slate-900/80 border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-violet-400" />
+              </label>
+              <label class="block text-[10px] text-slate-300">Target ($)
+                <input id="input-mry-target" type="number" class="mt-0.5 w-full rounded-lg bg-slate-900/80 border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-violet-400" />
+              </label>
+            </div>
+            <label class="block text-[10px] text-slate-300">Airline / Notes
+              <input id="input-mry-airline" type="text" class="mt-0.5 w-full rounded-lg bg-slate-900/80 border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-violet-400" />
+            </label>
+            <div class="flex justify-end gap-2">
+              <button id="btn-mry-cancel" type="button" class="px-3 py-1 rounded-full bg-white/10 text-[10px] font-semibold text-slate-200">Cancel</button>
+              <button id="btn-mry-save" type="button" class="px-3 py-1 rounded-full bg-violet-400 text-[10px] font-bold text-slate-950">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mammoth Mountain Snow Report Card -->
+        <div class="glass-card accent-mammoth rounded-2xl p-3.5 space-y-2.5 min-w-0">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M3 19l6-11 4 6 3-4 5 9H3z" />
+                <path d="M7.5 11.5L9 13l2-2" />
+              </svg>
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold tracking-wider text-white uppercase leading-tight truncate">Mammoth Mountain</div>
+                <div id="mammoth-updated-label" class="text-[9.5px] text-slate-300/80 leading-tight truncate">Mammoth Lakes, CA</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-sky-400/20 border border-sky-300/35 text-sky-200 tracking-wide whitespace-nowrap">POWDER</span>
+              <button id="btn-mammoth-refresh" type="button" aria-label="Refresh Mammoth snowfall"
+                class="p-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-sky-200 transition active:scale-95 shrink-0">
+                <svg id="mammoth-refresh-icon" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
+              <button id="btn-mammoth-edit" type="button"
+                class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-[10px] font-semibold text-white transition active:scale-95">Edit</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-white/5 border border-white/10 py-2 px-1">
+              <div class="text-[9px] uppercase tracking-wider text-slate-400">24h Fresh</div>
+              <div id="mammoth-fresh-display" class="text-sm font-bold text-sky-200 mt-0.5">8"</div>
+            </div>
+            <div class="rounded-xl bg-white/5 border border-white/10 py-2 px-1">
+              <div class="text-[9px] uppercase tracking-wider text-slate-400">3-Day</div>
+              <div id="mammoth-3day-display" class="text-sm font-bold text-white mt-0.5">28"</div>
+            </div>
+            <div class="rounded-xl bg-white/5 border border-white/10 py-2 px-1">
+              <div class="text-[9px] uppercase tracking-wider text-slate-400">Depth</div>
+              <div id="mammoth-depth-display" class="text-sm font-bold text-white mt-0.5">52–73"</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-slate-300/90 px-0.5">
+            <span id="mammoth-lifts-display">25/25 Lifts Open</span>
+            <span id="mammoth-forecast-display" class="text-sky-200 font-medium">Tomorrow: +6" (80%)</span>
+          </div>
+
+          <div id="mammoth-drawer" class="hidden pt-2 border-t border-white/10 space-y-2">
+            <div class="grid grid-cols-3 gap-2">
+              <label class="block text-[10px] text-slate-300">24h
+                <input id="input-mammoth-fresh" type="text" class="mt-0.5 w-full rounded-lg bg-slate-900/80 border border-white/15 px-2 py-1 text-xs text-white" />
+              </label>
+              <label class="block text-[10px] text-slate-300">3-Day
+                <input id="input-mammoth-3day" type="text" class="mt-0.5 w-full rounded-lg bg-slate-900/80 border border-white/15 px-2 py-1 text-xs text-white" />
+              </label>
+              <label class="block text-[10px] text-slate-300">Depth
+                <input id="input-mammoth-depth" type="text" class="mt-0.5 w-full rounded-lg bg-slate-900/80 border border-white/15 px-2 py-1 text-xs text-white" />
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block text-[10px] text-slate-300">Lifts
+                <input id="input-mammoth-lifts" type="text" class="mt-0.5 w-full rounded-lg bg-slate-900/80 border border-white/15 px-2 py-1 text-xs text-white" />
+              </label>
+              <label class="block text-[10px] text-slate-300">Forecast
+                <input id="input-mammoth-forecast" type="text" class="mt-0.5 w-full rounded-lg bg-slate-900/80 border border-white/15 px-2 py-1 text-xs text-white" />
+              </label>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button id="btn-mammoth-cancel" type="button" class="px-3 py-1 rounded-full bg-white/10 text-[10px] font-semibold text-slate-200">Cancel</button>
+              <button id="btn-mammoth-save" type="button" class="px-3 py-1 rounded-full bg-sky-400 text-[10px] font-bold text-slate-950">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SHIB / USD Slim Ticker Strip (~40px tall) -->
+        <div class="glass-card accent-shib rounded-2xl px-3 py-2 space-y-2 min-w-0">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-orange-500/20 border border-orange-400/35 text-orange-300 shrink-0">SHIB</span>
+              <span id="shib-price-display" class="text-xs font-bold text-white whitespace-nowrap">$0.00000299</span>
+              <span id="shib-change-pill" class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 whitespace-nowrap">-2.23%</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <svg class="w-10 h-4" viewBox="0 0 40 16" fill="none">
+                <polyline points="1,12 7,9 13,11 19,6 25,8 31,10 39,13" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <button id="btn-shib-refresh" type="button" aria-label="Refresh SHIB price"
+                class="p-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-orange-200 transition active:scale-95">
+                <svg id="shib-refresh-icon" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
+              <button id="btn-shib-edit" type="button" aria-label="Edit SHIB price"
+                class="p-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 transition active:scale-95">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div id="shib-drawer" class="hidden pt-2 border-t border-white/10 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block text-[10px] text-slate-300">Price (USD)
+                <input id="input-shib-price" type="text" class="mt-0.5 w-full rounded-lg bg-slate-900/80 border border-white/15 px-2 py-1 text-xs text-white" />
+              </label>
+              <label class="block text-[10px] text-slate-300">24h Change (%)
+                <input id="input-shib-change" type="text" class="mt-0.5 w-full rounded-lg bg-slate-900/80 border border-white/15 px-2 py-1 text-xs text-white" />
+              </label>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button id="btn-shib-cancel" type="button" class="px-3 py-1 rounded-full bg-white/10 text-[10px] font-semibold text-slate-200">Cancel</button>
+              <button id="btn-shib-save" type="button" class="px-3 py-1 rounded-full bg-orange-400 text-[10px] font-bold text-slate-950">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Driving Times Card (Single Route: Dillard St, Winter Garden) -->
+        <div class="glass-card rounded-2xl p-3.5 min-w-0">
+          <div class="flex items-center justify-between gap-3">
+            <div class="space-y-1.5 flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold tracking-widest uppercase text-sky-300 truncate">Live Drive</span>
+                <span id="drive-status-badge" class="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-slate-300 whitespace-nowrap">Est. from Clermont</span>
+              </div>
+              <div class="text-xs font-semibold text-white truncate">Current Location → Dillard St, Winter Garden</div>
+              <div class="flex items-baseline gap-2 pt-0.5">
+                <span id="drive-time-display" class="text-xl font-extrabold text-white leading-none">18 min</span>
+                <span id="drive-dist-display" class="text-[11px] font-medium text-slate-300">12.2 mi</span>
+              </div>
+              <div class="flex items-center gap-2 pt-1.5">
+                <button id="btn-drive-refresh" type="button" aria-label="Refresh live driving time"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-[10px] font-semibold text-sky-200 transition active:scale-95">
+                  <svg id="drive-refresh-icon" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  Refresh
+                </button>
+                <a id="drive-directions-link" href="https://maps.google.com/?daddr=Dillard+St,+Winter+Garden,+FL" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-[10px] font-semibold text-sky-200 transition active:scale-95">
+                  Directions ↗
+                </a>
+              </div>
+            </div>
+            <svg class="w-16 h-16 rounded-xl bg-slate-900/70 border border-white/10 shrink-0" viewBox="0 0 80 80">
+              <path d="M16 56 Q 36 44, 62 24" fill="none" stroke="rgba(56,189,248,0.85)" stroke-width="2.8" stroke-dasharray="3 2" stroke-linecap="round" />
+              <circle cx="16" cy="56" r="4" fill="#38bdf8" />
+              <circle cx="16" cy="56" r="8.5" fill="rgba(56,189,248,0.18)" />
+              <circle cx="62" cy="24" r="4" fill="#34d399" />
+              <circle cx="62" cy="24" r="8" fill="rgba(52,211,153,0.18)" />
+              <text x="62" y="14" fill="#a7f3d0" font-size="6.5" text-anchor="middle" font-weight="600">Dillard St</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Dual Countdown Pills -->
+        <div class="grid grid-cols-2 gap-2.5 min-w-0">
+          <div class="glass-card rounded-full px-3.5 py-2.5 flex items-center justify-between min-w-0">
+            <span class="text-[10.5px] font-semibold text-rose-200 truncate">🎄 Christmas</span>
+            <span id="countdown-christmas" class="text-xs font-extrabold text-white whitespace-nowrap ml-2">--d</span>
+          </div>
+          <div class="glass-card rounded-full px-3.5 py-2.5 flex items-center justify-between min-w-0">
+            <span class="text-[10.5px] font-semibold text-amber-200 truncate">📅 Nov 1</span>
+            <span id="countdown-nov1" class="text-xs font-extrabold text-white whitespace-nowrap ml-2">--d</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: WORLD -->
+      <section id="tab-world" class="hidden space-y-2.5 min-w-0">
+        <div class="text-xs font-bold tracking-widest uppercase text-sky-300 px-1">World Clocks</div>
+        <div id="world-tab-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 3: WEATHER -->
+      <section id="tab-weather" class="hidden space-y-2.5 min-w-0">
+        <div class="text-xs font-bold tracking-widest uppercase text-sky-300 px-1">Weather & Ocean Overview</div>
+        <div id="weather-tab-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 4: SETTINGS -->
+      <section id="tab-settings" class="hidden space-y-3 min-w-0">
+        <div class="text-xs font-bold tracking-widest uppercase text-sky-300 px-1">Settings</div>
+        <div class="glass-card rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-semibold text-white">Temperature Unit</div>
+              <div class="text-[11px] text-slate-400">Applies to all cards, Gulf temps & St. Lucia</div>
+            </div>
+            <button id="btn-toggle-unit" type="button" class="px-3.5 py-1.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-xs font-bold text-sky-200">°F</button>
+          </div>
+          <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
+            <div>
+              <div class="text-sm font-semibold text-white">Falling Snow Effect</div>
+              <div class="text-[11px] text-slate-400">Synced with the header snowflake button</div>
+            </div>
+            <button id="btn-toggle-snow-settings" type="button" class="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-bold text-slate-200">OFF</button>
+          </div>
+          <div class="pt-3 border-t border-white/10">
+            <button id="btn-reset-all" type="button" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-xs font-bold text-rose-200 transition active:scale-[0.99]">
+              Reset Saved Data & Preferences
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- BOTTOM NAVIGATION (4 Tabs) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 border-t border-white/10 bg-[#071324]/90 backdrop-blur-xl">
+    <div class="max-w-md mx-auto grid grid-cols-4 px-2 py-2 gap-1">
+      <button type="button" data-tab="dashboard" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-sky-300 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" /></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Dashboard</span>
+      </button>
+      <button type="button" data-tab="world" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 000 18M12 3a14 14 0 010 18" /></svg>
+        <span class="text-[10px] font-semibold mt-0.5">World</span>
+      </button>
+      <button type="button" data-tab="weather" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 19h11a4.5 4.5 0 00.9-8.9A5.5 5.5 0 007.8 8.3 4 4 0 006.5 19z" /></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Weather</span>
+      </button>
+      <button type="button" data-tab="settings" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.09a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.09a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" /></svg>
+        <span class="text-[10px] font-semibold mt-0.5">Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- 1. TENNIS MODAL -->
+  <div id="tennisModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel w-full max-w-md max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10">
+        <div>
+          <h2 class="text-sm font-bold text-white">2027 ATP & WTA Tennis</h2>
+          <p class="text-[10px] text-[#c6f432]">Full Calendar (Jan – Nov 2027)</p>
+        </div>
+        <button type="button" data-close-modal="tennisModal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm flex items-center justify-center">✕</button>
+      </div>
+      <div class="px-4 py-2.5 border-b border-white/10 space-y-2">
+        <input id="tennis-search" type="text" placeholder="Search tournament, city, surface..." class="w-full rounded-xl bg-slate-900/80 border border-white/15 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#c6f432]" />
+        <div class="flex gap-1.5 overflow-x-auto scrollbar-none">
+          <button type="button" data-tennis-filter="ALL" class="tennis-filter px-3 py-1 rounded-full text-[10px] font-bold bg-[#c6f432] text-slate-950 whitespace-nowrap">All</button>
+          <button type="button" data-tennis-filter="ATP" class="tennis-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">ATP</button>
+          <button type="button" data-tennis-filter="WTA" class="tennis-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">WTA</button>
+          <button type="button" data-tennis-filter="SLAM" class="tennis-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">Grand Slams</button>
+        </div>
+      </div>
+      <div id="tennis-list" class="flex-1 overflow-y-auto p-3.5 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 2. EPL MODAL -->
+  <div id="eplModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel w-full max-w-md max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10">
+        <div>
+          <h2 class="text-sm font-bold text-white">Premier League 2026–27</h2>
+          <p class="text-[10px] text-[#a78bfa]">Jan 2027 Fixtures (EST) & Table</p>
+        </div>
+        <button type="button" data-close-modal="eplModal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm flex items-center justify-center">✕</button>
+      </div>
+      <div class="px-4 py-2.5 border-b border-white/10 space-y-2">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" data-epl-view="fixtures" class="epl-view-btn py-1.5 rounded-xl text-[11px] font-bold bg-[#a78bfa] text-slate-950">Fixtures</button>
+          <button type="button" data-epl-view="table" class="epl-view-btn py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-slate-200">Table (20)</button>
+        </div>
+        <input id="epl-search" type="text" placeholder="Search team..." class="w-full rounded-xl bg-slate-900/80 border border-white/15 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#a78bfa]" />
+        <div class="flex gap-1.5 overflow-x-auto scrollbar-none">
+          <button type="button" data-epl-filter="ALL" class="epl-filter px-3 py-1 rounded-full text-[10px] font-bold bg-[#a78bfa] text-slate-950 whitespace-nowrap">All</button>
+          <button type="button" data-epl-filter="SPURS" class="epl-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">Spurs</button>
+          <button type="button" data-epl-filter="TOP6" class="epl-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">Top 6</button>
+        </div>
+      </div>
+      <div id="epl-list" class="flex-1 overflow-y-auto p-3.5 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 3. GOLF MODAL -->
+  <div id="golfModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel w-full max-w-md max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10">
+        <div>
+          <h2 class="text-sm font-bold text-white">2027 Golf Schedule</h2>
+          <p class="text-[10px] text-[#34d399]">PGA Tour & DP World Tour</p>
+        </div>
+        <button type="button" data-close-modal="golfModal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm flex items-center justify-center">✕</button>
+      </div>
+      <div class="px-4 py-2.5 border-b border-white/10 space-y-2">
+        <input id="golf-search" type="text" placeholder="Search event, course, location..." class="w-full rounded-xl bg-slate-900/80 border border-white/15 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#34d399]" />
+        <div class="flex gap-1.5 overflow-x-auto scrollbar-none">
+          <button type="button" data-golf-filter="ALL" class="golf-filter px-3 py-1 rounded-full text-[10px] font-bold bg-[#34d399] text-slate-950 whitespace-nowrap">All</button>
+          <button type="button" data-golf-filter="PGA" class="golf-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">PGA</button>
+          <button type="button" data-golf-filter="DPWT" class="golf-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">DPWT</button>
+          <button type="button" data-golf-filter="MAJOR" class="golf-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">Majors</button>
+        </div>
+      </div>
+      <div id="golf-list" class="flex-1 overflow-y-auto p-3.5 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 4. NFL MODAL -->
+  <div id="nflModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel w-full max-w-md max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10">
+        <div>
+          <h2 class="text-sm font-bold text-white">NFL 2026–27 Schedule</h2>
+          <p class="text-[10px] text-[#fb923c]">Week 17, 18, Playoffs & Super Bowl LXI (EST)</p>
+        </div>
+        <button type="button" data-close-modal="nflModal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm flex items-center justify-center">✕</button>
+      </div>
+      <div class="px-4 py-2.5 border-b border-white/10 space-y-2">
+        <input id="nfl-search" type="text" placeholder="Search team or matchup..." class="w-full rounded-xl bg-slate-900/80 border border-white/15 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#fb923c]" />
+        <div class="flex gap-1.5 overflow-x-auto scrollbar-none">
+          <button type="button" data-nfl-filter="ALL" class="nfl-filter px-3 py-1 rounded-full text-[10px] font-bold bg-[#fb923c] text-slate-950 whitespace-nowrap">All</button>
+          <button type="button" data-nfl-filter="W17" class="nfl-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">W17</button>
+          <button type="button" data-nfl-filter="W18" class="nfl-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">W18</button>
+          <button type="button" data-nfl-filter="PLAYOFFS" class="nfl-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">Playoffs</button>
+          <button type="button" data-nfl-filter="BUCS" class="nfl-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">Bucs</button>
+        </div>
+      </div>
+      <div id="nfl-list" class="flex-1 overflow-y-auto p-3.5 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 5. NBA MODAL -->
+  <div id="nbaModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel w-full max-w-md max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10">
+        <div>
+          <h2 class="text-sm font-bold text-white">NBA 2026–27</h2>
+          <p class="text-[10px] text-[#f97316]">Schedule (Jan 1–3 EST) & Standings</p>
+        </div>
+        <button type="button" data-close-modal="nbaModal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm flex items-center justify-center">✕</button>
+      </div>
+      <div class="px-4 py-2.5 border-b border-white/10 space-y-2">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" data-nba-view="schedule" class="nba-view-btn py-1.5 rounded-xl text-[11px] font-bold bg-[#f97316] text-slate-950">Schedule</button>
+          <button type="button" data-nba-view="standings" class="nba-view-btn py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-slate-200">Standings</button>
+        </div>
+        <input id="nba-search" type="text" placeholder="Search team..." class="w-full rounded-xl bg-slate-900/80 border border-white/15 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#f97316]" />
+        <div class="flex gap-1.5 overflow-x-auto scrollbar-none">
+          <button type="button" data-nba-filter="ALL" class="nba-filter px-3 py-1 rounded-full text-[10px] font-bold bg-[#f97316] text-slate-950 whitespace-nowrap">All</button>
+          <button type="button" data-nba-filter="MAGIC" class="nba-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">Magic</button>
+          <button type="button" data-nba-filter="LAKERS" class="nba-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">Lakers</button>
+          <button type="button" data-nba-filter="SPURS" class="nba-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap">Spurs</button>
+        </div>
+      </div>
+      <div id="nba-list" class="flex-1 overflow-y-auto p-3.5 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 6. ST. LUCIA 10-DAY FORECAST MODAL -->
+  <div id="stLuciaModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel w-full max-w-md max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10">
+        <div>
+          <h2 class="text-sm font-bold text-white">St. Lucia • 10-Day Forecast</h2>
+          <p class="text-[10px] text-teal-300">Jan 1 – Jan 10, 2027</p>
+        </div>
+        <button type="button" data-close-modal="stLuciaModal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm flex items-center justify-center">✕</button>
+      </div>
+      <div class="grid grid-cols-4 gap-1 px-3 py-2.5 bg-white/[0.03] border-b border-white/10 text-center text-[9.5px]">
+        <div><div class="text-slate-400">Sunrise</div><div class="font-bold text-amber-200">6:27 AM</div></div>
+        <div><div class="text-slate-400">Sunset</div><div class="font-bold text-orange-200">5:47 PM</div></div>
+        <div><div class="text-slate-400">Sea Temp</div><div id="stlucia-sea-temp" class="font-bold text-teal-200">80°F</div></div>
+        <div><div class="text-slate-400">UV Index</div><div class="font-bold text-rose-200">High</div></div>
+      </div>
+      <div id="stlucia-forecast-list" class="flex-1 overflow-y-auto p-3.5 space-y-2"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- Safe localStorage helpers ----------
+      function safeGet(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function safeSet(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (e) {}
+      }
+      function safeGetJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function safeSetJSON(key, obj) {
+        try {
+          localStorage.setItem(key, JSON.stringify(obj));
+        } catch (e) {}
+      }
+
+      // ---------- Toast ----------
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      // ---------- Cities Config ----------
+      const cities = [
+        { id: 'clermont', name: 'Clermont, FL', tz: 'America/New_York', tempF: 66, cond: 'Clear', type: 'clear' },
+        { id: 'sydney', name: 'Sydney, AU', tz: 'Australia/Sydney', tempF: 79, cond: 'Sunny', type: 'clear' },
+        { id: 'salinas', name: 'Salinas, CA', tz: 'America/Los_Angeles', tempF: 54, cond: 'Partly Cloudy', type: 'partly' },
+        { id: 'southampton', name: 'Southampton, UK', tz: 'Europe/London', tempF: 44, cond: 'Light Rain', type: 'rain' },
+        { id: 'stlucia', name: 'St. Lucia', tz: 'America/St_Lucia', tempF: 83, cond: 'Partly Sunny', type: 'partly' }
+      ];
+
+      // ---------- App State ----------
+      const state = {
+        unit: safeGet('myinfo_unit', 'F'),
+        snow: safeGet('myinfo_snow', 'false') === 'true',
+        activeTab: 'dashboard',
+        lhr: safeGetJSON('mco_lhr_flight', { price: 891, target: 900, airline: 'Virgin Atlantic / Delta • Nonstop' }),
+        mry: safeGetJSON('mco_mry_flight', { price: 324, target: 350, airline: 'United / American • 1-Stop (Typ. $448–$649)' }),
+        mammoth: safeGetJSON('mammoth_snow_data', {
+          fresh: '8"',
+          threeDay: '28"',
+          depth: '52–73"',
+          lifts: '25/25 Lifts Open',
+          forecast: 'Tomorrow: +6" (80%)',
+          updatedAt: 'Mammoth Lakes, CA'
+        }),
+        shib: safeGetJSON('shib_ticker_data', { price: '$0.00000299', change: -2.23 }),
+        gulf: safeGetJSON('gulf_ocean_temps', {
+          clearwaterF: 58.6,
+          siestaKeyF: 60.0,
+          updatedAt: 'Jan 2'
+        }),
+        sports: safeGetJSON('myinfo_sports_cache', {
+          updatedAt: 'Jan 2',
+          teams: [
+            { id: 'bucs', name: 'Buccaneers', league: 'NFL', score: 'TB vs CAR', status: 'WEEK 18 • SUN 1 PM', isLive: false, win: null, color: 'text-rose-300' },
+            { id: 'magic', name: 'Magic', league: 'NBA', score: 'ORL 135–110 IND', status: 'FINAL • WIN', isLive: false, win: true, color: 'text-sky-300' },
+            { id: 'lakers', name: 'Lakers', league: 'NBA', score: 'LAL 116–111 NOP', status: 'FINAL • WIN', isLive: false, win: true, color: 'text-amber-300' },
+            { id: 'spurs', name: 'Spurs', league: 'NBA', score: 'SAS 115–93 CHA', status: 'FINAL • WIN', isLive: false, win: true, color: 'text-slate-200' }
+          ]
+        })
+      };
+
+      function saveState() {
+        safeSet('myinfo_unit', state.unit);
+        safeSet('myinfo_snow', String(state.snow));
+        safeSetJSON('mco_lhr_flight', state.lhr);
+        safeSetJSON('mco_mry_flight', state.mry);
+        safeSetJSON('mammoth_snow_data', state.mammoth);
+        safeSetJSON('shib_ticker_data', state.shib);
+        safeSetJSON('gulf_ocean_temps', state.gulf);
+        safeSetJSON('myinfo_sports_cache', state.sports);
+      }
+
+      // ---------- Weather & Formatting Helpers ----------
+      function isNighttime(tz) {
+        try {
+          const hour = Number(new Intl.DateTimeFormat('en-US', {
+            timeZone: tz,
+            hour: 'numeric',
+            hour12: false
+          }).format(new Date()));
+          return hour < 6 || hour >= 19;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function getWeatherSVG(type, night) {
+        if (type === 'rain') {
+          return `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none">
+            <path d="M6.5 14h10.5a3.5 3.5 0 0 0 .5-6.96A4.5 4.5 0 0 0 8.8 5.9 3 3 0 0 0 6.5 14z" fill="#94a3b8"/>
+            <path d="M8.5 17l-1 3M12 17l-1 3M15.5 17l-1 3" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>`;
+        }
+        if (type === 'partly') {
+          const orb = night
+            ? `<circle cx="15" cy="8" r="3.5" fill="#cbd5e1"/>`
+            : `<circle cx="15" cy="8" r="3.8" fill="#fbbf24"/>`;
+          return `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none">
+            ${orb}
+            <path d="M6 17h10a3.2 3.2 0 0 0 .4-6.38 4 4 0 0 0-7.7-1.1A2.8 2.8 0 0 0 6 17z" fill="#e2e8f0"/>
+          </svg>`;
+        }
+        if (night) {
+          return `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none">
+            <path d="M18 14.5A6.5 6.5 0 0 1 9.5 6a6.5 6.5 0 1 0 8.5 8.5z" fill="#fde68a" stroke="#fcd34d" stroke-width="0.6"/>
+          </svg>`;
+        }
+        return `<svg class="w-full h-full" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="4.5" fill="#fbbf24"/>
+          <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      function formatTemp(tempF, decimals = 0) {
+        const val = Number(tempF);
+        if (Number.isNaN(val)) return '--';
+        if (state.unit === 'C') {
+          const c = (val - 32) * 5 / 9;
+          return `${decimals > 0 ? c.toFixed(decimals) : Math.round(c)}°C`;
+        }
+        return `${decimals > 0 ? val.toFixed(decimals) : Math.round(val)}°F`;
+      }
+
+      function getWaterPill(tempF) {
+        if (tempF >= 75) return { label: 'Warm', cls: 'bg-emerald-400/20 text-emerald-200' };
+        if (tempF >= 65) return { label: 'Cool', cls: 'bg-sky-400/20 text-sky-200' };
+        return { label: 'Brisk', cls: 'bg-cyan-400/20 text-cyan-200' };
+      }
+
+      function updateAllTemps() {
+        document.querySelectorAll('[data-temp-f]').forEach(el => {
+          const f = el.getAttribute('data-temp-f');
+          el.textContent = formatTemp(f, 0);
+        });
+        const seaEl = document.getElementById('stlucia-sea-temp');
+        if (seaEl) seaEl.textContent = formatTemp(80, 0);
+        renderGulfTemps();
+        renderStLuciaForecast();
+        if (state.activeTab === 'weather') renderWeatherTab();
+      }
+
+      // ---------- Clocks & Icons ----------
+      function updateClocks() {
+        const now = new Date();
+        try {
+          const cTime = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+          }).format(now);
+          const cDate = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York',
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric'
+          }).format(now);
+          const cTimeEl = document.getElementById('clermont-time');
+          const cDateEl = document.getElementById('clermont-date');
+          if (cTimeEl) cTimeEl.textContent = cTime;
+          if (cDateEl) cDateEl.textContent = cDate;
+        } catch (e) {}
+
+        cities.forEach(c => {
+          const night = isNighttime(c.tz);
+          const iconEl = document.getElementById(c.id === 'clermont' ? 'clermont-icon' : `icon-${c.id}`);
+          if (iconEl) iconEl.innerHTML = getWeatherSVG(c.type, night);
+
+          if (c.id !== 'clermont') {
+            const clk = document.getElementById(`clock-${c.id}`);
+            if (clk) {
+              try {
+                const t = new Intl.DateTimeFormat('en-US', {
+                  timeZone: c.tz,
+                  hour: 'numeric',
+                  minute: '2-digit',
+                  hour12: true
+                }).format(now);
+                clk.textContent = c.id === 'stlucia' ? `${t} AST` : t;
+              } catch (e) {}
+            }
+          }
+        });
+      }
+
+      // ---------- Countdowns ----------
+      function updateCountdowns() {
+        const now = new Date();
+        const year = now.getFullYear();
+        let xmas = new Date(year, 11, 25);
+        if (now > xmas) xmas = new Date(year + 1, 11, 25);
+        let nov1 = new Date(year, 10, 1);
+        if (now > nov1) nov1 = new Date(year + 1, 10, 1);
+
+        const dXmas = Math.max(0, Math.ceil((xmas - now) / 86400000));
+        const dNov1 = Math.max(0, Math.ceil((nov1 - now) / 86400000));
+
+        const elX = document.getElementById('countdown-christmas');
+        const elN = document.getElementById('countdown-nov1');
+        if (elX) elX.textContent = `${dXmas}d`;
+        if (elN) elN.textContent = `${dNov1}d`;
+      }
+
+      // ---------- Playing Today (7 Tracked Teams/Athletes) ----------
+      const myTrackedTeams = [
+        { name: 'Los Angeles Lakers', league: 'NBA', playingToday: true, detail: '@ Chicago Bulls', time: '8:00 PM EST', next: '' },
+        { name: 'Tampa Bay Buccaneers', league: 'NFL', playingToday: false, detail: 'Off today', next: 'Sun, Jan 3 • 1:00 PM EST vs. L.A. Rams' },
+        { name: 'Orlando Magic', league: 'NBA', playingToday: false, detail: 'Off today', next: 'Sun, Jan 3 • 6:00 PM EST vs. Memphis Grizzlies' },
+        { name: 'San Antonio Spurs', league: 'NBA', playingToday: false, detail: 'Off today', next: 'Sun, Jan 3 • 7:00 PM EST @ Minnesota Timberwolves' },
+        { name: 'Tottenham Hotspur', league: 'EPL', playingToday: false, detail: 'Off today', next: 'Sun, Jan 3 • @ Manchester City' },
+        { name: 'Rory McIlroy', league: 'Golf', playingToday: false, detail: 'No event today', next: 'Off until next tour event' },
+        { name: 'Emma Raducanu', league: 'Tennis', playingToday: false, detail: 'No match today', next: 'Off until next draw' }
+      ];
+
+      function renderPlayingToday() {
+        const activeContainer = document.getElementById('playing-today-active');
+        const drawerContainer = document.getElementById('playing-today-drawer');
+        if (!activeContainer || !drawerContainer) return;
+
+        const todayList = myTrackedTeams.filter(t => t.playingToday);
+        const offList = myTrackedTeams.filter(t => !t.playingToday);
+
+        if (todayList.length) {
+          activeContainer.innerHTML = todayList.map(t => `
+            <div class="rounded-xl bg-gradient-to-r from-amber-500/20 via-purple-500/20 to-amber-500/10 border border-amber-300/35 px-3 py-2 flex items-center justify-between gap-2 min-w-0">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-xs font-bold text-white truncate">${t.name}</span>
+                  <span class="text-[8.5px] font-bold px-1.5 py-0.5 rounded bg-purple-400/25 border border-purple-300/35 text-purple-200 shrink-0">${t.league}</span>
+                </div>
+                <div class="text-[10.5px] text-amber-100/90 mt-0.5 truncate">${t.detail} • <span class="font-bold text-white">${t.time}</span></div>
+              </div>
+              <span class="inline-flex items-center gap-1 text-[8.5px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 whitespace-nowrap shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>TODAY
+              </span>
+            </div>
+          `).join('');
+        } else {
+          activeContainer.innerHTML = `<div class="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 text-[11px] text-slate-300">No tracked teams or athletes playing today.</div>`;
+        }
+
+        drawerContainer.innerHTML = offList.map(t => `
+          <div class="rounded-lg bg-white/[0.04] border border-white/10 px-2.5 py-1.5 flex items-center justify-between gap-2 min-w-0">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10.5px] font-semibold text-slate-100 truncate">${t.name}</span>
+                <span class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-slate-300 shrink-0">${t.league}</span>
+              </div>
+              <div class="text-[9.5px] text-slate-400 truncate">${t.detail}${t.next ? ' • Next: ' + t.next : ''}</div>
+            </div>
+            <span class="text-[8.5px] font-semibold px-1.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-slate-400 whitespace-nowrap shrink-0">OFF</span>
+          </div>
+        `).join('');
+      }
+
+      // ---------- Live Sports Grid ----------
+      function renderSportsCards() {
+        const grid = document.getElementById('sports-grid');
+        const label = document.getElementById('sports-updated-label');
+        if (label && state.sports.updatedAt) label.textContent = state.sports.updatedAt;
+        if (!grid) return;
+
+        grid.innerHTML = state.sports.teams.map(t => `
+          <div class="rounded-xl bg-white/[0.05] border border-white/10 p-2.5 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10.5px] font-bold ${t.color || 'text-white'} truncate">${t.name}</span>
+              <span class="text-[8.5px] font-semibold text-slate-400 shrink-0">${t.league}</span>
+            </div>
+            <div class="text-[11px] font-extrabold text-white mt-1 truncate">${t.score}</div>
+            <div class="flex items-center gap-1 mt-0.5">
+              ${t.isLive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot shrink-0"></span>' : ''}
+              <span class="text-[9px] font-semibold ${t.isLive ? 'text-emerald-300' : (t.win === true ? 'text-emerald-300/90' : 'text-slate-400')} truncate">${t.status}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      async function refreshSportsScores(manual = false) {
+        const icon = document.getElementById('sports-refresh-icon');
+        if (icon) icon.classList.add('animate-spin');
+        try {
+          const [nbaRes, nflRes] = await Promise.all([
+            fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard'),
+            fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard')
+          ]);
+          const updates = [...state.sports.teams];
+
+          const applyEvents = (events, targetMap) => {
+            if (!Array.isArray(events)) return;
+            events.forEach(ev => {
+              const comp = ev?.competitions?.[0];
+              if (!comp) return;
+              const comps = comp.competitors || [];
+              const away = comps.find(c => c.homeAway === 'away');
+              const home = comps.find(c => c.homeAway === 'home');
+              if (!away || !home) return;
+              const abbrs = [away.team?.abbreviation, home.team?.abbreviation];
+              Object.keys(targetMap).forEach(abbr => {
+                if (abbrs.includes(abbr)) {
+                  const idx = updates.findIndex(t => t.id === targetMap[abbr]);
+                  if (idx !== -1) {
+                    const st = ev.status?.type;
+                    const isLive = st?.state === 'in';
+                    const isFinal = st?.state === 'post';
+                    const mine = comps.find(c => c.team?.abbreviation === abbr);
+                    const win = isFinal ? mine?.winner === true : null;
+                    updates[idx] = {
+                      ...updates[idx],
+                      score: `${away.team.abbreviation} ${away.score}–${home.score} ${home.team.abbreviation}`,
+                      status: isLive ? (st.shortDetail || 'LIVE') : (isFinal ? (win ? 'FINAL • WIN' : 'FINAL') : (st?.shortDetail || 'UPCOMING')),
+                      isLive,
+                      win
+                    };
+                  }
+                }
+              });
+            });
+          };
+
+          if (nbaRes.ok) {
+            const nbaData = await nbaRes.json();
+            applyEvents(nbaData.events, { ORL: 'magic', LAL: 'lakers', SAS: 'spurs' });
+          }
+          if (nflRes.ok) {
+            const nflData = await nflRes.json();
+            applyEvents(nflData.events, { TB: 'bucs' });
+          }
+
+          state.sports.teams = updates;
+          state.sports.updatedAt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date()) + ' EST';
+          saveState();
+          renderSportsCards();
+          if (manual) showToast('Scores refreshed');
+        } catch (e) {
+          if (manual) showToast('Using cached Jan 2 scores');
+        } finally {
+          if (icon) icon.classList.remove('animate-spin');
+        }
+      }
+
+      // ---------- Gulf Ocean Temps ----------
+      function renderGulfTemps() {
+        const cwTemp = document.getElementById('gulf-cw-temp');
+        const skTemp = document.getElementById('gulf-sk-temp');
+        const cwPill = document.getElementById('gulf-cw-pill');
+        const skPill = document.getElementById('gulf-sk-pill');
+        const lbl = document.getElementById('gulf-updated-label');
+
+        if (cwTemp) cwTemp.textContent = formatTemp(state.gulf.clearwaterF, 1);
+        if (skTemp) skTemp.textContent = formatTemp(state.gulf.siestaKeyF, 1);
+        if (lbl) lbl.textContent = state.gulf.updatedAt || 'Jan 2';
+
+        const cwInfo = getWaterPill(state.gulf.clearwaterF);
+        const skInfo = getWaterPill(state.gulf.siestaKeyF);
+        if (cwPill) {
+          cwPill.textContent = cwInfo.label;
+          cwPill.className = `text-[8.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${cwInfo.cls}`;
+        }
+        if (skPill) {
+          skPill.textContent = skInfo.label;
+          skPill.className = `text-[8.5px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${skInfo.cls}`;
+        }
+      }
+
+      async function refreshGulfTemps(manual = false) {
+        const icon = document.getElementById('gulf-refresh-icon');
+        if (icon) icon.classList.add('animate-spin');
+        try {
+          const base = 'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?date=latest&product=water_temperature&units=english&time_zone=lst_ldt&format=json&station=';
+          const [cwRes, skRes] = await Promise.all([fetch(base + '8726724'), fetch(base + '8726384')]);
+          let updated = false;
+          if (cwRes.ok) {
+            const cwData = await cwRes.json();
+            const v = parseFloat(cwData?.data?.[0]?.v);
+            if (!Number.isNaN(v)) { state.gulf.clearwaterF = v; updated = true; }
+          }
+          if (skRes.ok) {
+            const skData = await skRes.json();
+            const v = parseFloat(skData?.data?.[0]?.v);
+            if (!Number.isNaN(v)) { state.gulf.siestaKeyF = v; updated = true; }
+          }
+          if (updated) {
+            state.gulf.updatedAt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date()) + ' EST';
+            saveState();
+            renderGulfTemps();
+            if (state.activeTab === 'weather') renderWeatherTab();
+            if (manual) showToast('Gulf ocean temps updated');
+          } else if (manual) {
+            showToast('Using cached Gulf temps');
+          }
+        } catch (e) {
+          if (manual) showToast('Using cached Gulf temps');
+        } finally {
+          if (icon) icon.classList.remove('animate-spin');
+        }
+      }
+
+      // ---------- Flights ----------
+      function renderFlights() {
+        ['lhr', 'mry'].forEach(key => {
+          const d = state[key];
+          const pEl = document.getElementById(`${key}-price-display`);
+          const tEl = document.getElementById(`${key}-target-display`);
+          const aEl = document.getElementById(`${key}-airline-display`);
+          const pill = document.getElementById(`${key}-status-pill`);
+          if (pEl) pEl.textContent = `$${d.price}`;
+          if (tEl) tEl.textContent = `Target $${d.target}`;
+          if (aEl) aEl.textContent = d.airline;
+          if (pill) {
+            const under = Number(d.price) <= Number(d.target);
+            pill.textContent = under ? 'UNDER TARGET' : 'ABOVE TARGET';
+            pill.className = under
+              ? 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-emerald-200'
+              : 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-400/20 border border-rose-300/30 text-rose-200';
+          }
+        });
+      }
+
+      // ---------- Mammoth Mountain ----------
+      function renderMammothCard() {
+        const m = state.mammoth;
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt('mammoth-fresh-display', m.fresh);
+        setTxt('mammoth-3day-display', m.threeDay);
+        setTxt('mammoth-depth-display', m.depth);
+        setTxt('mammoth-lifts-display', m.lifts);
+        setTxt('mammoth-forecast-display', m.forecast);
+        setTxt('mammoth-updated-label', m.updatedAt || 'Mammoth Lakes, CA');
+      }
+
+      async function refreshMammothSnow(manual = false) {
+        const icon = document.getElementById('mammoth-refresh-icon');
+        if (icon) icon.classList.add('animate-spin');
+        try {
+          const url = 'https://api.open-meteo.com/v1/forecast?latitude=37.6308&longitude=-118.9999&daily=snowfall_sum&current=snow_depth&timezone=America%2FLos_Angeles&past_days=2&forecast_days=2';
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Network');
+          const data = await res.json();
+          const cmToIn = (cm) => Math.round((Number(cm) || 0) / 2.54);
+          const sums = data?.daily?.snowfall_sum || [];
+          const fresh = sums.length >= 3 ? `${cmToIn(sums[2])}"` : state.mammoth.fresh;
+          const threeDay = sums.length >= 3 ? `${cmToIn((sums[0] || 0) + (sums[1] || 0) + (sums[2] || 0))}"` : state.mammoth.threeDay;
+          const depthVal = data?.current?.snow_depth;
+          const depth = typeof depthVal === 'number' ? `${Math.round(depthVal * 39.37)}"` : state.mammoth.depth;
+          const tomorrow = sums.length >= 4 ? `Tomorrow: +${cmToIn(sums[3])}"` : state.mammoth.forecast;
+
+          state.mammoth = {
+            ...state.mammoth,
+            fresh,
+            threeDay,
+            depth,
+            forecast: tomorrow,
+            updatedAt: 'Live • ' + new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' }).format(new Date()) + ' PT'
+          };
+          saveState();
+          renderMammothCard();
+          if (manual) showToast('Mammoth snowfall updated');
+        } catch (e) {
+          if (manual) showToast('Using saved Mammoth report');
+        } finally {
+          if (icon) icon.classList.remove('animate-spin');
+        }
+      }
+
+      // ---------- SHIB Ticker ----------
+      function renderShib() {
+        const pEl = document.getElementById('shib-price-display');
+        const cEl = document.getElementById('shib-change-pill');
+        if (pEl) pEl.textContent = state.shib.price;
+        if (cEl) {
+          const ch = Number(state.shib.change);
+          const pos = ch >= 0;
+          cEl.textContent = `${pos ? '+' : ''}${ch.toFixed(2)}%`;
+          cEl.className = pos
+            ? 'text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 whitespace-nowrap'
+            : 'text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 whitespace-nowrap';
+        }
+      }
+
+      async function refreshShib(manual = false) {
+        const icon = document.getElementById('shib-refresh-icon');
+        if (icon) icon.classList.add('animate-spin');
+        try {
+          const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=shiba-inu&vs_currencies=usd&include_24hr_change=true');
+          if (!res.ok) throw new Error('Network');
+          const data = await res.json();
+          const info = data?.['shiba-inu'];
+          if (info && typeof info.usd === 'number') {
+            state.shib.price = `$${info.usd.toFixed(8)}`;
+            state.shib.change = Number(info.usd_24h_change || 0);
+            saveState();
+            renderShib();
+            if (manual) showToast('SHIB price updated');
+          }
+        } catch (e) {
+          if (manual) showToast('Using cached SHIB price');
+        } finally {
+          if (icon) icon.classList.remove('animate-spin');
+        }
+      }
+
+      // ---------- Live Drive Time (Dillard St, Winter Garden) ----------
+      const DILLARD_DEST = { lat: 28.5597, lon: -81.5819 };
+
+      function haversineMiles(lat1, lon1, lat2, lon2) {
+        const R = 3958.8;
+        const toRad = (deg) => deg * Math.PI / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function refreshLiveDriveTime(manual = false) {
+        const icon = document.getElementById('drive-refresh-icon');
+        const badge = document.getElementById('drive-status-badge');
+        const timeEl = document.getElementById('drive-time-display');
+        const distEl = document.getElementById('drive-dist-display');
+        if (icon) icon.classList.add('animate-spin');
+
+        const finish = (mins, miles, label) => {
+          if (timeEl) timeEl.textContent = `${mins} min`;
+          if (distEl) distEl.textContent = `${miles.toFixed(1)} mi`;
+          if (badge) badge.textContent = label;
+          if (icon) icon.classList.remove('animate-spin');
+          if (manual) showToast(`Drive updated (${label})`);
+        };
+
+        if (!navigator.geolocation) {
+          finish(18, 12.2, 'Est. from Clermont');
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            const { latitude, longitude } = pos.coords;
+            try {
+              const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${longitude},${latitude};${DILLARD_DEST.lon},${DILLARD_DEST.lat}?overview=false`);
+              if (res.ok) {
+                const data = await res.json();
+                const route = data?.routes?.[0];
+                if (route) {
+                  finish(Math.max(1, Math.round(route.duration / 60)), route.distance / 1609.344, 'Live GPS');
+                  return;
+                }
+              }
+            } catch (e) {}
+            const dist = haversineMiles(latitude, longitude, DILLARD_DEST.lat, DILLARD_DEST.lon) * 1.25;
+            finish(Math.max(1, Math.round(dist * 1.65)), dist, 'GPS Estimate');
+          },
+          () => finish(18, 12.2, 'Est. from Clermont'),
+          { timeout: 5000 }
+        );
+      }
+
+      // ---------- St. Lucia 10-Day Forecast ----------
+      const stLuciaForecast = [
+        { day: 'Fri, Jan 1', cond: 'Partly Sunny', type: 'partly', hi: 83, lo: 75, rain: 20, wind: '14 mph' },
+        { day: 'Sat, Jan 2', cond: 'Mostly Sunny', type: 'clear', hi: 84, lo: 75, rain: 10, wind: '13 mph' },
+        { day: 'Sun, Jan 3', cond: 'Brief Shower', type: 'rain', hi: 82, lo: 74, rain: 45, wind: '16 mph' },
+        { day: 'Mon, Jan 4', cond: 'Partly Sunny', type: 'partly', hi: 83, lo: 74, rain: 20, wind: '15 mph' },
+        { day: 'Tue, Jan 5', cond: 'Sunny', type: 'clear', hi: 84, lo: 75, rain: 10, wind: '12 mph' },
+        { day: 'Wed, Jan 6', cond: 'Partly Cloudy', type: 'partly', hi: 83, lo: 75, rain: 25, wind: '14 mph' },
+        { day: 'Thu, Jan 7', cond: 'Passing Shower', type: 'rain', hi: 82, lo: 74, rain: 40, wind: '17 mph' },
+        { day: 'Fri, Jan 8', cond: 'Mostly Sunny', type: 'clear', hi: 83, lo: 74, rain: 15, wind: '13 mph' },
+        { day: 'Sat, Jan 9', cond: 'Sunny', type: 'clear', hi: 84, lo: 75, rain: 10, wind: '12 mph' },
+        { day: 'Sun, Jan 10', cond: 'Partly Sunny', type: 'partly', hi: 83, lo: 75, rain: 20, wind: '14 mph' }
+      ];
+
+      function renderStLuciaForecast() {
+        const list = document.getElementById('stlucia-forecast-list');
+        if (!list) return;
+        list.innerHTML = stLuciaForecast.map(d => `
+          <div class="rounded-xl bg-white/[0.05] border border-white/10 px-3 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-6 h-6 shrink-0">${getWeatherSVG(d.type, false)}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${d.day}</div>
+                <div class="text-[10px] text-slate-300/80 truncate">${d.cond} • 💧 ${d.rain}% • ${d.wind}</div>
+              </div>
+            </div>
+            <div class="text-right whitespace-nowrap shrink-0 text-xs font-bold">
+              <span class="text-white">${formatTemp(d.hi)}</span>
+              <span class="text-slate-400 font-medium ml-1">${formatTemp(d.lo)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // ---------- Modal Data & Renderers ----------
+      const tennisData = [
+        { month: 'January 2027', name: 'United Cup', city: 'Perth & Sydney, AU', date: 'Jan 1–10', tour: 'BOTH', level: 'Team', surface: 'Hard' },
+        { month: 'January 2027', name: 'Brisbane International', city: 'Brisbane, AU', date: 'Jan 3–10', tour: 'BOTH', level: '500/250', surface: 'Hard' },
+        { month: 'January 2027', name: 'Adelaide International', city: 'Adelaide, AU', date: 'Jan 11–16', tour: 'BOTH', level: '500/250', surface: 'Hard' },
+        { month: 'January 2027', name: 'Australian Open', city: 'Melbourne, AU', date: 'Jan 17–31', tour: 'BOTH', level: 'SLAM', surface: 'Hard' },
+        { month: 'February 2027', name: 'Qatar Open', city: 'Doha, QA', date: 'Feb 7–13', tour: 'WTA', level: '1000', surface: 'Hard' },
+        { month: 'February 2027', name: 'ABN AMRO Open', city: 'Rotterdam, NL', date: 'Feb 8–14', tour: 'ATP', level: '500', surface: 'Indoor Hard' },
+        { month: 'February 2027', name: 'Dubai Tennis Championships', city: 'Dubai, UAE', date: 'Feb 14–27', tour: 'BOTH', level: '1000/500', surface: 'Hard' },
+        { month: 'March 2027', name: 'BNP Paribas Open', city: 'Indian Wells, US', date: 'Mar 3–14', tour: 'BOTH', level: '1000', surface: 'Hard' },
+        { month: 'March 2027', name: 'Miami Open', city: 'Miami, US', date: 'Mar 17–28', tour: 'BOTH', level: '1000', surface: 'Hard' },
+        { month: 'April 2027', name: 'Monte-Carlo Masters', city: 'Monte Carlo, MC', date: 'Apr 4–11', tour: 'ATP', level: '1000', surface: 'Clay' },
+        { month: 'April 2027', name: 'Barcelona Open / Stuttgart', city: 'Barcelona / Stuttgart', date: 'Apr 12–18', tour: 'BOTH', level: '500', surface: 'Clay' },
+        { month: 'April 2027', name: 'Mutua Madrid Open', city: 'Madrid, ES', date: 'Apr 21–May 2', tour: 'BOTH', level: '1000', surface: 'Clay' },
+        { month: 'May 2027', name: 'Internazionali BNL d\'Italia', city: 'Rome, IT', date: 'May 5–16', tour: 'BOTH', level: '1000', surface: 'Clay' },
+        { month: 'May 2027', name: 'Roland Garros (French Open)', city: 'Paris, FR', date: 'May 23–Jun 6', tour: 'BOTH', level: 'SLAM', surface: 'Clay' },
+        { month: 'June 2027', name: 'Queen\'s Club / Halle Open', city: 'London / Halle', date: 'Jun 14–20', tour: 'ATP', level: '500', surface: 'Grass' },
+        { month: 'June 2027', name: 'The Championships, Wimbledon', city: 'London, UK', date: 'Jun 28–Jul 11', tour: 'BOTH', level: 'SLAM', surface: 'Grass' },
+        { month: 'August 2027', name: 'Canadian Open', city: 'Montreal / Toronto', date: 'Aug 2–12', tour: 'BOTH', level: '1000', surface: 'Hard' },
+        { month: 'August 2027', name: 'Cincinnati Open', city: 'Cincinnati, US', date: 'Aug 12–22', tour: 'BOTH', level: '1000', surface: 'Hard' },
+        { month: 'August 2027', name: 'US Open', city: 'New York, US', date: 'Aug 30–Sep 12', tour: 'BOTH', level: 'SLAM', surface: 'Hard' },
+        { month: 'September 2027', name: 'Laver Cup', city: 'TBD', date: 'Sep 24–26', tour: 'ATP', level: 'Team', surface: 'Indoor Hard' },
+        { month: 'October 2027', name: 'China Open', city: 'Beijing, CN', date: 'Sep 29–Oct 10', tour: 'BOTH', level: '500/1000', surface: 'Hard' },
+        { month: 'October 2027', name: 'Shanghai Masters', city: 'Shanghai, CN', date: 'Oct 6–17', tour: 'ATP', level: '1000', surface: 'Hard' },
+        { month: 'November 2027', name: 'Rolex Paris Masters', city: 'Paris, FR', date: 'Nov 1–7', tour: 'ATP', level: '1000', surface: 'Indoor Hard' },
+        { month: 'November 2027', name: 'WTA Finals', city: 'Riyadh, SA', date: 'Nov 2–9', tour: 'WTA', level: 'Finals', surface: 'Indoor Hard' },
+        { month: 'November 2027', name: 'Nitto ATP Finals', city: 'Turin, IT', date: 'Nov 14–21', tour: 'ATP', level: 'Finals', surface: 'Indoor Hard' }
+      ];
+
+      let tennisFilter = 'ALL';
+      function renderTennis() {
+        const q = (document.getElementById('tennis-search')?.value || '').toLowerCase();
+        const list = document.getElementById('tennis-list');
+        if (!list) return;
+        const filtered = tennisData.filter(t => {
+          if (tennisFilter === 'ATP' && t.tour !== 'ATP' && t.tour !== 'BOTH') return false;
+          if (tennisFilter === 'WTA' && t.tour !== 'WTA' && t.tour !== 'BOTH') return false;
+          if (tennisFilter === 'SLAM' && t.level !== 'SLAM') return false;
+          return `${t.name} ${t.city} ${t.surface} ${t.month}`.toLowerCase().includes(q);
+        });
+        let lastMonth = '';
+        list.innerHTML = filtered.map(t => {
+          const header = t.month !== lastMonth
+            ? `<div class="text-[10px] font-bold tracking-widest uppercase text-[#c6f432] pt-2 pb-1">${t.month}</div>`
+            : '';
+          lastMonth = t.month;
+          return `${header}
+            <div class="rounded-xl bg-white/[0.05] border border-white/10 p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${t.name}</div>
+                <div class="text-[10px] text-slate-300/80 truncate">${t.city} • ${t.surface}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[10px] font-bold text-[#c6f432]">${t.date}</div>
+                <div class="text-[8.5px] font-semibold text-slate-400">${t.level === 'SLAM' ? 'GRAND SLAM' : t.tour}</div>
+              </div>
+            </div>`;
+        }).join('') || '<div class="text-center text-xs text-slate-400 py-8">No tournaments match.</div>';
+      }
+
+      const eplFixtures = [
+        { mw: 'MW 19', date: 'Sat, Jan 2', time: '7:30 AM EST', home: 'Liverpool', away: 'Leeds United', top6: true },
+        { mw: 'MW 19', date: 'Sat, Jan 2', time: '10:00 AM EST', home: 'Arsenal', away: 'Brighton', top6: true },
+        { mw: 'MW 19', date: 'Sun, Jan 3', time: '11:30 AM EST', home: 'Manchester City', away: 'Tottenham Hotspur', top6: true },
+        { mw: 'MW 20', date: 'Sat, Jan 9', time: '10:00 AM EST', home: 'Tottenham Hotspur', away: 'Aston Villa', top6: true },
+        { mw: 'MW 20', date: 'Sun, Jan 10', time: '11:30 AM EST', home: 'Chelsea', away: 'Liverpool', top6: true },
+        { mw: 'MW 21', date: 'Sat, Jan 16', time: '10:00 AM EST', home: 'Arsenal', away: 'Tottenham Hotspur', top6: true },
+        { mw: 'MW 21', date: 'Sun, Jan 17', time: '9:00 AM EST', home: 'Newcastle', away: 'Manchester City', top6: true },
+        { mw: 'MW 22', date: 'Sat, Jan 23', time: '10:00 AM EST', home: 'Tottenham Hotspur', away: 'Everton', top6: false },
+        { mw: 'MW 22', date: 'Sat, Jan 23', time: '12:30 PM EST', home: 'Manchester United', away: 'Arsenal', top6: true }
+      ];
+
+      const eplTable = [
+        { pos: 1, team: 'Liverpool', pts: 43, gd: '+24', zone: 'UCL' },
+        { pos: 2, team: 'Arsenal', pts: 39, gd: '+19', zone: 'UCL' },
+        { pos: 3, team: 'Chelsea', pts: 36, gd: '+14', zone: 'UCL' },
+        { pos: 4, team: 'Manchester City', pts: 34, gd: '+11', zone: 'UCL' },
+        { pos: 5, team: 'Tottenham Hotspur', pts: 32, gd: '+12', zone: 'UEL' },
+        { pos: 6, team: 'Newcastle', pts: 31, gd: '+6', zone: '' },
+        { pos: 7, team: 'Aston Villa', pts: 30, gd: '+4', zone: '' },
+        { pos: 8, team: 'Brighton', pts: 28, gd: '+3', zone: '' },
+        { pos: 9, team: 'Nottm Forest', pts: 28, gd: '+2', zone: '' },
+        { pos: 10, team: 'Fulham', pts: 26, gd: '+1', zone: '' },
+        { pos: 11, team: 'Bournemouth', pts: 25, gd: '0', zone: '' },
+        { pos: 12, team: 'Brentford', pts: 24, gd: '-1', zone: '' },
+        { pos: 13, team: 'Manchester United', pts: 23, gd: '-2', zone: '' },
+        { pos: 14, team: 'West Ham', pts: 22, gd: '-5', zone: '' },
+        { pos: 15, team: 'Crystal Palace', pts: 20, gd: '-6', zone: '' },
+        { pos: 16, team: 'Everton', pts: 19, gd: '-7', zone: '' },
+        { pos: 17, team: 'Wolves', pts: 17, gd: '-11', zone: '' },
+        { pos: 18, team: 'Ipswich Town', pts: 15, gd: '-15', zone: 'REL' },
+        { pos: 19, team: 'Leicester City', pts: 14, gd: '-17', zone: 'REL' },
+        { pos: 20, team: 'Southampton', pts: 9, gd: '-25', zone: 'REL' }
+      ];
+
+      let eplView = 'fixtures';
+      let eplFilter = 'ALL';
+      function renderEPL() {
+        const q = (document.getElementById('epl-search')?.value || '').toLowerCase();
+        const list = document.getElementById('epl-list');
+        if (!list) return;
+        if (eplView === 'fixtures') {
+          const items = eplFixtures.filter(f => {
+            if (eplFilter === 'SPURS' && !f.home.includes('Tottenham') && !f.away.includes('Tottenham')) return false;
+            if (eplFilter === 'TOP6' && !f.top6) return false;
+            return `${f.home} ${f.away} ${f.mw}`.toLowerCase().includes(q);
+          });
+          list.innerHTML = items.map(f => {
+            const isSpurs = f.home.includes('Tottenham') || f.away.includes('Tottenham');
+            return `<div class="rounded-xl p-2.5 border ${isSpurs ? 'bg-violet-500/15 border-violet-400/40' : 'bg-white/[0.05] border-white/10'}">
+              <div class="flex justify-between text-[9.5px] text-slate-400 mb-1"><span>${f.mw} • ${f.date}</span><span class="text-violet-200 font-semibold">${f.time}</span></div>
+              <div class="text-xs font-bold text-white">${f.home} <span class="text-slate-400 font-normal">vs</span> ${f.away}</div>
+            </div>`;
+          }).join('') || '<div class="text-center text-xs text-slate-400 py-8">No fixtures match.</div>';
+        } else {
+          const items = eplTable.filter(r => {
+            if (eplFilter === 'SPURS' && !r.team.includes('Tottenham')) return false;
+            if (eplFilter === 'TOP6' && r.pos > 6) return false;
+            return r.team.toLowerCase().includes(q);
+          });
+          list.innerHTML = items.map(r => {
+            const border = r.zone === 'UCL' ? 'border-l-emerald-400' : (r.zone === 'UEL' ? 'border-l-sky-400' : (r.zone === 'REL' ? 'border-l-rose-400' : 'border-l-transparent'));
+            const isSpurs = r.team.includes('Tottenham');
+            return `<div class="rounded-xl px-3 py-2 border border-white/10 border-l-4 ${border} ${isSpurs ? 'bg-violet-500/20' : 'bg-white/[0.04]'} flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2.5"><span class="w-5 text-slate-400 font-bold">${r.pos}</span><span class="font-bold text-white">${r.team}</span></div>
+              <div class="flex items-center gap-3"><span class="text-[10px] text-slate-400">${r.gd}</span><span class="font-extrabold text-white w-6 text-right">${r.pts}</span></div>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      const golfData = [
+        { name: 'The Sentry', tour: 'PGA', date: 'Jan 2–5', loc: 'Maui, HI', badge: 'SIGNATURE' },
+        { name: 'Sony Open in Hawaii', tour: 'PGA', date: 'Jan 9–12', loc: 'Honolulu, HI', badge: 'PGA' },
+        { name: 'Hero Dubai Desert Classic', tour: 'DPWT', date: 'Jan 16–19', loc: 'Dubai, UAE', badge: 'ROLEX' },
+        { name: 'AT&T Pebble Beach Pro-Am', tour: 'PGA', date: 'Jan 30–Feb 2', loc: 'Pebble Beach, CA', badge: 'SIGNATURE' },
+        { name: 'The Players Championship', tour: 'PGA', date: 'Mar 11–14', loc: 'Ponte Vedra, FL', badge: 'FLAGSHIP' },
+        { name: 'Masters Tournament', tour: 'MAJOR', date: 'Apr 8–11', loc: 'Augusta, GA', badge: 'MAJOR' },
+        { name: 'PGA Championship', tour: 'MAJOR', date: 'May 13–16', loc: 'TBD', badge: 'MAJOR' },
+        { name: 'U.S. Open', tour: 'MAJOR', date: 'Jun 17–20', loc: 'Pebble Beach, CA', badge: 'MAJOR' },
+        { name: 'The Open Championship', tour: 'MAJOR', date: 'Jul 15–18', loc: 'St Andrews, UK', badge: 'MAJOR' },
+        { name: 'Tour Championship', tour: 'PGA', date: 'Aug 26–29', loc: 'Atlanta, GA', badge: 'PLAYOFFS' },
+        { name: 'BMW PGA Championship', tour: 'DPWT', date: 'Sep 16–19', loc: 'Wentworth, UK', badge: 'ROLEX' },
+        { name: 'DP World Tour Championship', tour: 'DPWT', date: 'Nov 18–21', loc: 'Dubai, UAE', badge: 'ROLEX' }
+      ];
+
+      let golfFilter = 'ALL';
+      function renderGolf() {
+        const q = (document.getElementById('golf-search')?.value || '').toLowerCase();
+        const list = document.getElementById('golf-list');
+        if (!list) return;
+        const filtered = golfData.filter(g => {
+          if (golfFilter === 'PGA' && g.tour !== 'PGA' && g.tour !== 'MAJOR') return false;
+          if (golfFilter === 'DPWT' && g.tour !== 'DPWT' && g.tour !== 'MAJOR') return false;
+          if (golfFilter === 'MAJOR' && g.tour !== 'MAJOR') return false;
+          return `${g.name} ${g.loc} ${g.badge}`.toLowerCase().includes(q);
+        });
+        list.innerHTML = filtered.map(g => `
+          <div class="rounded-xl bg-white/[0.05] border border-white/10 p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${g.name}</div>
+              <div class="text-[10px] text-slate-300/80 truncate">${g.loc} • ${g.date}</div>
+            </div>
+            <span class="text-[8.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 shrink-0">${g.badge}</span>
+          </div>
+        `).join('') || '<div class="text-center text-xs text-slate-400 py-8">No events match.</div>';
+      }
+
+      const nflData = [
+        { wk: 'W17', date: 'Sun, Dec 27', time: '1:00 PM EST', match: 'Tampa Bay Buccaneers at Atlanta Falcons', bucs: true },
+        { wk: 'W17', date: 'Sun, Dec 27', time: '4:25 PM EST', match: 'Buffalo Bills at Kansas City Chiefs', bucs: false },
+        { wk: 'W18', date: 'Sun, Jan 3', time: '1:00 PM EST', match: 'L.A. Rams at Tampa Bay Buccaneers', bucs: true },
+        { wk: 'W18', date: 'Sun, Jan 3', time: '4:25 PM EST', match: 'Dallas Cowboys at Philadelphia Eagles', bucs: false },
+        { wk: 'PLAYOFFS', date: 'Jan 9–11', time: 'TBD EST', match: 'Super Wild Card Weekend', bucs: false },
+        { wk: 'PLAYOFFS', date: 'Jan 16–17', time: 'TBD EST', match: 'Divisional Round', bucs: false },
+        { wk: 'PLAYOFFS', date: 'Jan 24', time: '3:00 / 6:30 PM EST', match: 'AFC & NFC Championship Games', bucs: false },
+        { wk: 'PLAYOFFS', date: 'Sun, Feb 14', time: '6:30 PM EST', match: 'Super Bowl LXI • Inglewood, CA', bucs: false }
+      ];
+
+      let nflFilter = 'ALL';
+      function renderNFL() {
+        const q = (document.getElementById('nfl-search')?.value || '').toLowerCase();
+        const list = document.getElementById('nfl-list');
+        if (!list) return;
+        const filtered = nflData.filter(n => {
+          if (nflFilter === 'BUCS' && !n.bucs) return false;
+          if (['W17', 'W18', 'PLAYOFFS'].includes(nflFilter) && n.wk !== nflFilter) return false;
+          return `${n.match} ${n.wk} ${n.date}`.toLowerCase().includes(q);
+        });
+        list.innerHTML = filtered.map(n => `
+          <div class="rounded-xl p-2.5 border ${n.bucs ? 'bg-rose-500/15 border-rose-400/40' : 'bg-white/[0.05] border-white/10'}">
+            <div class="flex justify-between text-[9.5px] text-slate-400 mb-1"><span>${n.wk} • ${n.date}</span><span class="text-orange-200 font-semibold">${n.time}</span></div>
+            <div class="text-xs font-bold text-white">${n.match}</div>
+          </div>
+        `).join('') || '<div class="text-center text-xs text-slate-400 py-8">No games match.</div>';
+      }
+
+      const nbaSchedule = [
+        { date: 'Fri, Jan 1', time: '7:00 PM EST', match: 'Indiana Pacers at Orlando Magic', tag: 'MAGIC' },
+        { date: 'Fri, Jan 1', time: '8:00 PM EST', match: 'New Orleans Pelicans at L.A. Lakers', tag: 'LAKERS' },
+        { date: 'Fri, Jan 1', time: '8:30 PM EST', match: 'Charlotte Hornets at San Antonio Spurs', tag: 'SPURS' },
+        { date: 'Sat, Jan 2', time: '8:00 PM EST', match: 'L.A. Lakers at Chicago Bulls', tag: 'LAKERS' },
+        { date: 'Sun, Jan 3', time: '6:00 PM EST', match: 'Memphis Grizzlies at Orlando Magic', tag: 'MAGIC' },
+        { date: 'Sun, Jan 3', time: '7:00 PM EST', match: 'San Antonio Spurs at Minnesota Timberwolves', tag: 'SPURS' }
+      ];
+
+      const nbaStandings = [
+        { conf: 'EAST', team: 'Cleveland Cavaliers', wl: '28–5', pct: '.848', tag: '' },
+        { conf: 'EAST', team: 'Boston Celtics', wl: '24–9', pct: '.727', tag: '' },
+        { conf: 'EAST', team: 'New York Knicks', wl: '23–10', pct: '.697', tag: '' },
+        { conf: 'EAST', team: 'Orlando Magic', wl: '21–13', pct: '.618', tag: 'MAGIC' },
+        { conf: 'WEST', team: 'Oklahoma City Thunder', wl: '27–5', pct: '.844', tag: '' },
+        { conf: 'WEST', team: 'Memphis Grizzlies', wl: '23–11', pct: '.676', tag: '' },
+        { conf: 'WEST', team: 'Los Angeles Lakers', wl: '20–13', pct: '.606', tag: 'LAKERS' },
+        { conf: 'WEST', team: 'San Antonio Spurs', wl: '18–15', pct: '.545', tag: 'SPURS' }
+      ];
+
+      let nbaView = 'schedule';
+      let nbaFilter = 'ALL';
+      function renderNBA() {
+        const q = (document.getElementById('nba-search')?.value || '').toLowerCase();
+        const list = document.getElementById('nba-list');
+        if (!list) return;
+        if (nbaView === 'schedule') {
+          const items = nbaSchedule.filter(g => (nbaFilter === 'ALL' || g.tag === nbaFilter) && g.match.toLowerCase().includes(q));
+          list.innerHTML = items.map(g => {
+            const hl = g.tag === 'MAGIC' ? 'bg-sky-500/15 border-sky-400/35' : (g.tag === 'LAKERS' ? 'bg-amber-500/15 border-amber-400/35' : 'bg-white/[0.06] border-white/20');
+            return `<div class="rounded-xl p-2.5 border ${hl}">
+              <div class="flex justify-between text-[9.5px] text-slate-300 mb-1"><span>${g.date}</span><span class="font-semibold text-orange-200">${g.time}</span></div>
+              <div class="text-xs font-bold text-white">${g.match}</div>
+            </div>`;
+          }).join('') || '<div class="text-center text-xs text-slate-400 py-8">No games match.</div>';
+        } else {
+          const items = nbaStandings.filter(s => (nbaFilter === 'ALL' || s.tag === nbaFilter) && s.team.toLowerCase().includes(q));
+          list.innerHTML = items.map(s => `
+            <div class="rounded-xl px-3 py-2 border border-white/10 ${s.tag ? 'bg-orange-500/15 border-orange-400/35' : 'bg-white/[0.04]'} flex items-center justify-between text-xs">
+              <div><span class="text-[9px] font-bold text-slate-400 mr-2">${s.conf}</span><span class="font-bold text-white">${s.team}</span></div>
+              <div class="flex gap-3 font-semibold"><span class="text-white">${s.wl}</span><span class="text-slate-400 w-9 text-right">${s.pct}</span></div>
+            </div>
+          `).join('');
+        }
+      }
+
+      // ---------- Secondary Tabs ----------
+      function renderWorldTab() {
+        const container = document.getElementById('world-tab-list');
+        if (!container) return;
+        const now = new Date();
+        container.innerHTML = cities.map(c => {
+          let t = '--:--';
+          try {
+            t = new Intl.DateTimeFormat('en-US', { timeZone: c.tz, hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).format(now);
+          } catch (e) {}
+          return `<div class="glass-card rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white">${c.name}</div>
+              <div class="text-[10px] text-slate-400">${c.tz}</div>
+            </div>
+            <div class="text-sm font-extrabold text-sky-200 whitespace-nowrap">${t}</div>
+          </div>`;
+        }).join('');
+      }
+
+      function renderWeatherTab() {
+        const container = document.getElementById('weather-tab-list');
+        if (!container) return;
+        const cityCards = cities.map(c => {
+          const night = isNighttime(c.tz);
+          const isStL = c.id === 'stlucia';
+          return `<div ${isStL ? 'id="weather-tab-stlucia" role="button" tabindex="0"' : ''} class="glass-card rounded-2xl p-3.5 flex items-center justify-between ${isStL ? 'cursor-pointer border-teal-400/30' : ''}">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8">${getWeatherSVG(c.type, night)}</div>
+              <div>
+                <div class="text-xs font-bold text-white">${c.name} ${isStL ? '<span class="text-[9px] text-teal-300 ml-1">10-Day ›</span>' : ''}</div>
+                <div class="text-[10px] text-slate-300/80">${c.cond}</div>
+              </div>
+            </div>
+            <div class="text-lg font-extrabold text-white">${formatTemp(c.tempF)}</div>
+          </div>`;
+        }).join('');
+
+        const cwInfo = getWaterPill(state.gulf.clearwaterF);
+        const skInfo = getWaterPill(state.gulf.siestaKeyF);
+        const gulfCard = `
+          <div class="glass-card rounded-2xl p-3.5 space-y-2 border-cyan-400/25">
+            <div class="text-[10.5px] font-bold tracking-widest uppercase text-cyan-200">Gulf Ocean Temps</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-xl bg-white/[0.05] border border-white/10 p-2.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-bold text-white">Clearwater</span>
+                  <span class="text-[8.5px] font-bold px-1.5 py-0.5 rounded-full ${cwInfo.cls}">${cwInfo.label}</span>
+                </div>
+                <div class="text-base font-extrabold text-white mt-1">${formatTemp(state.gulf.clearwaterF, 1)}</div>
+              </div>
+              <div class="rounded-xl bg-white/[0.05] border border-white/10 p-2.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-bold text-white">Siesta Key</span>
+                  <span class="text-[8.5px] font-bold px-1.5 py-0.5 rounded-full ${skInfo.cls}">${skInfo.label}</span>
+                </div>
+                <div class="text-base font-extrabold text-white mt-1">${formatTemp(state.gulf.siestaKeyF, 1)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+        container.innerHTML = cityCards + gulfCard;
+        document.getElementById('weather-tab-stlucia')?.addEventListener('click', () => {
+          renderStLuciaForecast();
+          openModal('stLuciaModal');
+        });
+      }
+
+      // ---------- Tab Switching ----------
+      function switchTab(tab) {
+        state.activeTab = tab;
+        ['dashboard', 'world', 'weather', 'settings'].forEach(t => {
+          const sec = document.getElementById(`tab-${t}`);
+          if (sec) sec.classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.getAttribute('data-tab') === tab;
+          btn.classList.toggle('text-sky-300', active);
+          btn.classList.toggle('text-slate-400', !active);
+        });
+        if (tab === 'world') renderWorldTab();
+        if (tab === 'weather') renderWeatherTab();
+      }
+
+      // ---------- Snowfall Animation ----------
+      let snowRAF = null;
+      let flakes = [];
+      function resizeSnowCanvas() {
+        const c = document.getElementById('snow-canvas');
+        if (!c) return;
+        c.width = window.innerWidth;
+        c.height = window.innerHeight;
+        flakes = Array.from({ length: 42 }, () => ({
+          x: Math.random() * c.width,
+          y: Math.random() * c.height,
+          r: 2 + Math.random() * 4,
+          vx: -0.4 + Math.random() * 0.8,
+          vy: 0.6 + Math.random() * 1.2,
+          rot: Math.random() * Math.PI * 2,
+          vrot: -0.015 + Math.random() * 0.03
+        }));
+      }
+      function drawSnowflake(ctx, x, y, r, rot) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.strokeStyle = 'rgba(224,242,254,0.85)';
+        ctx.lineWidth = 1.1;
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -r);
+          ctx.stroke();
+          ctx.rotate(Math.PI / 3);
+        }
+        ctx.restore();
+      }
+      function stepSnow() {
+        const c = document.getElementById('snow-canvas');
+        if (!c || !state.snow) return;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        flakes.forEach(f => {
+          f.x += f.vx;
+          f.y += f.vy;
+          f.rot += f.vrot;
+          if (f.y > c.height + 10) { f.y = -10; f.x = Math.random() * c.width; }
+          if (f.x > c.width + 10) f.x = -10;
+          if (f.x < -10) f.x = c.width + 10;
+          drawSnowflake(ctx, f.x, f.y, f.r, f.rot);
+        });
+        snowRAF = requestAnimationFrame(stepSnow);
+      }
+      function syncSettingsUI() {
+        const unitBtn = document.getElementById('btn-toggle-unit');
+        const snowSettingsBtn = document.getElementById('btn-toggle-snow-settings');
+        const snowHeaderBtn = document.getElementById('btn-toggle-snow-header');
+        const canvas = document.getElementById('snow-canvas');
+
+        if (unitBtn) unitBtn.textContent = `°${state.unit}`;
+        if (snowSettingsBtn) {
+          snowSettingsBtn.textContent = state.snow ? 'ON' : 'OFF';
+          snowSettingsBtn.className = state.snow
+            ? 'px-3.5 py-1.5 rounded-full bg-sky-500/25 border border-sky-400/50 text-xs font-bold text-sky-200'
+            : 'px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-bold text-slate-200';
+        }
+        if (snowHeaderBtn) {
+          snowHeaderBtn.classList.toggle('bg-sky-400/25', state.snow);
+          snowHeaderBtn.classList.toggle('border-sky-300', state.snow);
+        }
+        if (canvas) {
+          canvas.classList.toggle('active', state.snow);
+          if (state.snow) {
+            resizeSnowCanvas();
+            if (snowRAF) cancelAnimationFrame(snowRAF);
+            snowRAF = requestAnimationFrame(stepSnow);
+          } else if (snowRAF) {
+            cancelAnimationFrame(snowRAF);
+            snowRAF = null;
+          }
+        }
+      }
+
+      // ---------- Modal Open/Close ----------
+      function openModal(id) {
+        const m = document.getElementById(id);
+        if (m) m.classList.remove('hidden');
+      }
+      function closeModal(id) {
+        const m = document.getElementById(id);
+        if (m) m.classList.add('hidden');
+      }
+
+      // ---------- Wire Events ----------
+      document.getElementById('btn-open-tennis')?.addEventListener('click', () => { renderTennis(); openModal('tennisModal'); });
+      document.getElementById('btn-open-epl')?.addEventListener('click', () => { renderEPL(); openModal('eplModal'); });
+      document.getElementById('btn-open-golf')?.addEventListener('click', () => { renderGolf(); openModal('golfModal'); });
+      document.getElementById('btn-open-nfl')?.addEventListener('click', () => { renderNFL(); openModal('nflModal'); });
+      document.getElementById('btn-open-nba')?.addEventListener('click', () => { renderNBA(); openModal('nbaModal'); });
+      document.getElementById('btn-open-stlucia')?.addEventListener('click', () => { renderStLuciaForecast(); openModal('stLuciaModal'); });
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', (e) => {
+          if (e.target === bd) bd.classList.add('hidden');
+        });
+      });
+
+      // Tennis Filters
+      document.getElementById('tennis-search')?.addEventListener('input', renderTennis);
+      document.querySelectorAll('.tennis-filter').forEach(b => {
+        b.addEventListener('click', () => {
+          tennisFilter = b.getAttribute('data-tennis-filter');
+          document.querySelectorAll('.tennis-filter').forEach(x => {
+            x.className = x === b
+              ? 'tennis-filter px-3 py-1 rounded-full text-[10px] font-bold bg-[#c6f432] text-slate-950 whitespace-nowrap'
+              : 'tennis-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap';
+          });
+          renderTennis();
+        });
+      });
+
+      // EPL Filters
+      document.getElementById('epl-search')?.addEventListener('input', renderEPL);
+      document.querySelectorAll('.epl-view-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          eplView = b.getAttribute('data-epl-view');
+          document.querySelectorAll('.epl-view-btn').forEach(x => {
+            x.className = x === b
+              ? 'epl-view-btn py-1.5 rounded-xl text-[11px] font-bold bg-[#a78bfa] text-slate-950'
+              : 'epl-view-btn py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-slate-200';
+          });
+          renderEPL();
+        });
+      });
+      document.querySelectorAll('.epl-filter').forEach(b => {
+        b.addEventListener('click', () => {
+          eplFilter = b.getAttribute('data-epl-filter');
+          document.querySelectorAll('.epl-filter').forEach(x => {
+            x.className = x === b
+              ? 'epl-filter px-3 py-1 rounded-full text-[10px] font-bold bg-[#a78bfa] text-slate-950 whitespace-nowrap'
+              : 'epl-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap';
+          });
+          renderEPL();
+        });
+      });
+
+      // Golf Filters
+      document.getElementById('golf-search')?.addEventListener('input', renderGolf);
+      document.querySelectorAll('.golf-filter').forEach(b => {
+        b.addEventListener('click', () => {
+          golfFilter = b.getAttribute('data-golf-filter');
+          document.querySelectorAll('.golf-filter').forEach(x => {
+            x.className = x === b
+              ? 'golf-filter px-3 py-1 rounded-full text-[10px] font-bold bg-[#34d399] text-slate-950 whitespace-nowrap'
+              : 'golf-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap';
+          });
+          renderGolf();
+        });
+      });
+
+      // NFL Filters
+      document.getElementById('nfl-search')?.addEventListener('input', renderNFL);
+      document.querySelectorAll('.nfl-filter').forEach(b => {
+        b.addEventListener('click', () => {
+          nflFilter = b.getAttribute('data-nfl-filter');
+          document.querySelectorAll('.nfl-filter').forEach(x => {
+            x.className = x === b
+              ? 'nfl-filter px-3 py-1 rounded-full text-[10px] font-bold bg-[#fb923c] text-slate-950 whitespace-nowrap'
+              : 'nfl-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap';
+          });
+          renderNFL();
+        });
+      });
+
+      // NBA Filters
+      document.getElementById('nba-search')?.addEventListener('input', renderNBA);
+      document.querySelectorAll('.nba-view-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          nbaView = b.getAttribute('data-nba-view');
+          document.querySelectorAll('.nba-view-btn').forEach(x => {
+            x.className = x === b
+              ? 'nba-view-btn py-1.5 rounded-xl text-[11px] font-bold bg-[#f97316] text-slate-950'
+              : 'nba-view-btn py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-slate-200';
+          });
+          renderNBA();
+        });
+      });
+      document.querySelectorAll('.nba-filter').forEach(b => {
+        b.addEventListener('click', () => {
+          nbaFilter = b.getAttribute('data-nba-filter');
+          document.querySelectorAll('.nba-filter').forEach(x => {
+            x.className = x === b
+              ? 'nba-filter px-3 py-1 rounded-full text-[10px] font-bold bg-[#f97316] text-slate-950 whitespace-nowrap'
+              : 'nba-filter px-3 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 whitespace-nowrap';
+          });
+          renderNBA();
+        });
+      });
+
+      // Bottom Nav Tabs
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      // Settings Toggles
+      const toggleSnow = () => {
+        state.snow = !state.snow;
+        saveState();
+        syncSettingsUI();
+        showToast(state.snow ? 'Snowfall enabled' : 'Snowfall turned off');
+      };
+      document.getElementById('btn-toggle-snow-header')?.addEventListener('click', toggleSnow);
+      document.getElementById('btn-toggle-snow-settings')?.addEventListener('click', toggleSnow);
+
+      document.getElementById('btn-toggle-unit')?.addEventListener('click', () => {
+        state.unit = state.unit === 'F' ? 'C' : 'F';
+        saveState();
+        syncSettingsUI();
+        updateAllTemps();
+        showToast(`Switched to °${state.unit}`);
+      });
+
+      document.getElementById('btn-reset-all')?.addEventListener('click', () => {
+        try { localStorage.clear(); } catch (e) {}
+        location.reload();
+      });
+
+      // Playing Today Drawer Toggle
+      document.getElementById('btn-toggle-all-teams')?.addEventListener('click', () => {
+        const drawer = document.getElementById('playing-today-drawer');
+        const btn = document.getElementById('btn-toggle-all-teams');
+        if (!drawer || !btn) return;
+        const isHidden = drawer.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', String(!isHidden));
+        btn.textContent = isHidden ? 'All 7 Teams ▾' : 'Hide ▴';
+      });
+
+      // Refresh Buttons
+      document.getElementById('btn-sports-refresh')?.addEventListener('click', () => refreshSportsScores(true));
+      document.getElementById('btn-gulf-refresh')?.addEventListener('click', () => refreshGulfTemps(true));
+      document.getElementById('btn-mammoth-refresh')?.addEventListener('click', () => refreshMammothSnow(true));
+      document.getElementById('btn-shib-refresh')?.addEventListener('click', () => refreshShib(true));
+      document.getElementById('btn-drive-refresh')?.addEventListener('click', () => refreshLiveDriveTime(true));
+
+      // Edit Drawers
+      function wireFlightDrawer(prefix, key) {
+        const drawer = document.getElementById(`${prefix}-drawer`);
+        document.getElementById(`btn-${prefix}-edit`)?.addEventListener('click', () => {
+          document.getElementById(`input-${prefix}-price`).value = state[key].price;
+          document.getElementById(`input-${prefix}-target`).value = state[key].target;
+          document.getElementById(`input-${prefix}-airline`).value = state[key].airline;
+          drawer?.classList.toggle('hidden');
+        });
+        document.getElementById(`btn-${prefix}-cancel`)?.addEventListener('click', () => drawer?.classList.add('hidden'));
+        document.getElementById(`btn-${prefix}-save`)?.addEventListener('click', () => {
+          const p = Number(document.getElementById(`input-${prefix}-price`).value);
+          const t = Number(document.getElementById(`input-${prefix}-target`).value);
+          const a = document.getElementById(`input-${prefix}-airline`).value.trim();
+          if (!Number.isNaN(p) && p > 0) state[key].price = p;
+          if (!Number.isNaN(t) && t > 0) state[key].target = t;
+          if (a) state[key].airline = a;
+          saveState();
+          renderFlights();
+          drawer?.classList.add('hidden');
+          showToast(`${prefix.toUpperCase()} flight updated`);
+        });
+      }
+      wireFlightDrawer('lhr', 'lhr');
+      wireFlightDrawer('mry', 'mry');
+
+      const mammothDrawer = document.getElementById('mammoth-drawer');
+      document.getElementById('btn-mammoth-edit')?.addEventListener('click', () => {
+        document.getElementById('input-mammoth-fresh').value = state.mammoth.fresh;
+        document.getElementById('input-mammoth-3day').value = state.mammoth.threeDay;
+        document.getElementById('input-mammoth-depth').value = state.mammoth.depth;
+        document.getElementById('input-mammoth-lifts').value = state.mammoth.lifts;
+        document.getElementById('input-mammoth-forecast').value = state.mammoth.forecast;
+        mammothDrawer?.classList.toggle('hidden');
+      });
+      document.getElementById('btn-mammoth-cancel')?.addEventListener('click', () => mammothDrawer?.classList.add('hidden'));
+      document.getElementById('btn-mammoth-save')?.addEventListener('click', () => {
+        state.mammoth.fresh = document.getElementById('input-mammoth-fresh').value.trim() || state.mammoth.fresh;
+        state.mammoth.threeDay = document.getElementById('input-mammoth-3day').value.trim() || state.mammoth.threeDay;
+        state.mammoth.depth = document.getElementById('input-mammoth-depth').value.trim() || state.mammoth.depth;
+        state.mammoth.lifts = document.getElementById('input-mammoth-lifts').value.trim() || state.mammoth.lifts;
+        state.mammoth.forecast = document.getElementById('input-mammoth-forecast').value.trim() || state.mammoth.forecast;
+        state.mammoth.updatedAt = 'Manual • Saved locally';
+        saveState();
+        renderMammothCard();
+        mammothDrawer?.classList.add('hidden');
+        showToast('Mammoth report saved');
+      });
+
+      const shibDrawer = document.getElementById('shib-drawer');
+      document.getElementById('btn-shib-edit')?.addEventListener('click', () => {
+        document.getElementById('input-shib-price').value = state.shib.price;
+        document.getElementById('input-shib-change').value = state.shib.change;
+        shibDrawer?.classList.toggle('hidden');
+      });
+      document.getElementById('btn-shib-cancel')?.addEventListener('click', () => shibDrawer?.classList.add('hidden'));
+      document.getElementById('btn-shib-save')?.addEventListener('click', () => {
+        const p = document.getElementById('input-shib-price').value.trim();
+        const c = parseFloat(document.getElementById('input-shib-change').value);
+        if (p) state.shib.price = p.startsWith('$') ? p : `$${p}`;
+        if (!Number.isNaN(c)) state.shib.change = c;
+        saveState();
+        renderShib();
+        shibDrawer?.classList.add('hidden');
+        showToast('SHIB ticker saved');
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.snow) resizeSnowCanvas();
+      });
+
+      // ---------- Initialize ----------
+      updateClocks();
+      updateCountdowns();
+      updateAllTemps();
+      renderPlayingToday();
+      renderSportsCards();
+      renderGulfTemps();
+      renderFlights();
+      renderMammothCard();
+      renderShib();
+      syncSettingsUI();
+
+      setInterval(() => {
+        updateClocks();
+        if (state.activeTab === 'world') renderWorldTab();
+      }, 1000);
+      setInterval(updateCountdowns, 60000);
+      setInterval(() => {
+        if (!document.hidden) refreshSportsScores(false);
+      }, 60000);
+    })();
+  </script>
+</body>
+</html>
